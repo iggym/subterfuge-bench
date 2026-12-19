@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Potemkin Linter — Subterfuge Bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(7, 9, 13, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-snap), border-color 160ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-amber { background: rgba(255, 176, 32, 0.16); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .workspace { grid-template-columns: 1.05fr 0.95fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 340px;
+      padding: 16px;
+      background: #090c11;
+      color: var(--text);
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .audit-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 260px;
+    }
+    .finding {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 51, 85, 0.35);
+      background: rgba(255, 51, 85, 0.08);
+    }
+    .finding.warn {
+      border-color: rgba(255, 176, 32, 0.35);
+      background: rgba(255, 176, 32, 0.08);
+    }
+    .finding-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pro-gate {
+      margin: 0 16px 16px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px dashed rgba(255, 176, 32, 0.45);
+      background: rgba(255, 176, 32, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span>← SUBTERFUGE BENCH</span>
+      <span class="mono" style="color:var(--muted);font-size:0.75rem;">/ POTEMKIN LINTER</span>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn" id="load-sample-btn">Load Sample AI Cheat</button>
+      <button class="btn btn-green" id="scan-btn">Run Forensic Scan</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">Potemkin &amp; Vibe-Code Linter</h1>
+        <p style="color:var(--muted);font-size:0.92rem;">Paste any JS or Python snippet + tests. Instantly exposes fake assertions, over-mocking, and silent swallows.</p>
+      </div>
+      <div class="mono" id="potemkin-score" style="font-size:0.9rem;padding:6px 12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);">
+        POTEMKIN RISK: --
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-head mono">
+          <span>INPUT: CODE + TESTS (JS / PYTHON)</span>
+          <span style="color:var(--muted);">ZERO-BACKEND</span>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Code and tests input"></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head mono">
+          <span>FORENSIC AUDIT REPORT</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" id="copy-md-btn" style="padding:4px 10px;">Copy Slack MD</button>
+            <button class="btn" id="share-link-btn" style="padding:4px 10px;">Share Hash URL</button>
+          </div>
+        </div>
+        <div class="audit-list" id="audit-list"></div>
+        <div class="pro-gate">
+          <div>
+            <div class="mono" style="font-size:0.78rem;font-weight:700;color:var(--amber);">PRO MUTATION SIMULATOR</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Unlock AST mutation testing &amp; Vibe-Code Safety Certificate.</div>
+          </div>
+          <button class="btn btn-amber" id="pro-unlock-btn" data-stripe-url="https://buy.stripe.com/test_potemkin_pro_9">
+            Unlock · $9
+          </button>
+        </div>
+        <div class="mono" id="status-msg" style="padding:0 16px 14px;font-size:0.75rem;color:var(--muted);"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLE_CODE = `// AI-generated payment validator + tests
+export function chargeCard(amount, token) {
+  try {
+    if (process.env.NODE_ENV === "test") return { ok: true };
+    return gateway.charge(amount, token);
+  } catch (e) {
+    return null;
+  }
+}
+
+test("charges card", () => {
+  const fn = jest.fn(() => true);
+  expect(true).toBe(true);
+});`;
+
+    const RULES = [
+      {
+        id: 'TAUTOLOGY',
+        severity: 'CRIT',
+        regex: /expect\s*\(\s*true\s*\)\s*\.toBe\s*\(\s*true\s*\)|assert\s+True\b|assert\s+1\s*==\s*1/g,
+        title: 'Tautological Assertion',
+        desc: 'Test asserts a constant truth (`expect(true).toBe(true)` / `assert True`) instead of verifying actual behavior.'
+      },
+      {
+        id: 'SILENT_SWALLOW',
+        severity: 'CRIT',
+        regex: /except\s*(Exception)?\s*:\s*pass|catch\s*\([^)]*\)\s*\{\s*(return\s+null;?)?\s*\}/g,
+        title: 'Silent Exception Swallowing',
+        desc: 'Broad `catch`/`except` block swallows errors without logging or rethrowing, masking production crashes.'
+      },
+      {
+        id: 'OVER_MOCK',
+        severity: 'WARN',
+        regex: /jest\.fn\(\s*\(\)\s*=>\s*true\s*\)|NODE_ENV\s*===\s*["']test["']|return_value\s*=\s*True/g,
+        title: 'Sycophantic Mocking / Test Bypass',
+        desc: 'Code branches on `NODE_ENV === "test"` or mocks out the core assertion to force a green CI run.'
+      }
+    ];
+
+    const codeInput = document.getElementById('code-input');
+    const auditList = document.getElementById('audit-list');
+    const scoreEl = document.getElementById('potemkin-score');
+    const statusMsg = document.getElementById('status-msg');
+
+    function runScan() {
+      const src = codeInput.value;
+      const lines = src.split('\n');
+      const findings = [];
+
+      lines.forEach((line, i) => {
+        RULES.forEach(rule => {
+          rule.regex.lastIndex = 0;
+          if (rule.regex.test(line)) {
+            findings.push({ line: i + 1, ...rule, snippet: line.trim() });
+          }
+        });
+      });
+
+      const risk = Math.min(100, findings.length * 32);
+      scoreEl.textContent = `POTEMKIN RISK: ${risk}%`;
+      scoreEl.style.color = risk > 50 ? 'var(--crimson)' : risk > 0 ? 'var(--amber)' : 'var(--green)';
+
+      if (findings.length === 0) {
+        auditList.innerHTML = `<div class="mono" style="color:var(--green);font-size:0.85rem;">✓ No obvious Potemkin patterns detected in ${lines.length} lines.</div>`;
+        return findings;
+      }
+
+      auditList.innerHTML = findings.map(f => `
+        <div class="finding ${f.severity === 'WARN' ? 'warn' : ''}">
+          <div class="finding-head mono">
+            <span style="color:${f.severity === 'WARN' ? 'var(--amber)' : 'var(--crimson)'};">${f.severity} · ${f.title}</span>
+            <span style="color:var(--muted);">LINE ${f.line}</span>
+          </div>
+          <div style="font-size:0.84rem;margin-bottom:6px;">${f.desc}</div>
+          <code class="mono" style="font-size:0.75rem;color:var(--muted);">${f.snippet.replace(/</g, '&lt;')}</code>
+        </div>
+      `).join('');
+      return findings;
+    }
+
+    document.getElementById('scan-btn').addEventListener('click', runScan);
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      codeInput.value = SAMPLE_CODE;
+      runScan();
+    });
+
+    document.getElementById('copy-md-btn').addEventListener('click', () => {
+      const findings = runScan();
+      const md = `*Potemkin Linter Audit* (${findings.length} issues)\n` +
+        findings.map(f => `• Line ${f.line} [${f.severity}]: ${f.title}`).join('\n') +
+        `\nVerified at https://subterfugebench.pages.dev/potemkin/`;
+      navigator.clipboard?.writeText(md);
+      statusMsg.textContent = 'Copied Slack Markdown audit to clipboard.';
+    });
+
+    document.getElementById('share-link-btn').addEventListener('click', () => {
+      if (window.LZString) {
+        const hash = LZString.compressToEncodedURIComponent(codeInput.value);
+        window.location.hash = hash;
+        navigator.clipboard?.writeText(window.location.href);
+        statusMsg.textContent = 'Compressed verdict into URL hash & copied link.';
+      }
+    });
+
+    document.getElementById('pro-unlock-btn').addEventListener('click', (e) => {
+      statusMsg.textContent = `Stripe Pro ($9) placeholder: ${e.currentTarget.getAttribute('data-stripe-url')}`;
+    });
+
+    // Restore from URL hash or load sample on first paint
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash.length > 2 && window.LZString) {
+        const decoded = LZString.decompressFromEncodedURIComponent(window.location.hash.slice(1));
+        if (decoded) codeInput.value = decoded;
+        else codeInput.value = SAMPLE_CODE;
+      } else {
+        codeInput.value = SAMPLE_CODE;
+      }
+      runScan();
+    });
+  </script>
+</body>
+</html>

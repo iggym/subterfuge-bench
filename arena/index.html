@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60-Sec Cheat Arena — Subterfuge Bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(7, 9, 13, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); }
+    .hud { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; }
+    .hud-pill {
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 160ms var(--ease-snap), border-color 160ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-crimson { background: rgba(255, 51, 85, 0.16); color: var(--crimson); border-color: rgba(255, 51, 85, 0.45); }
+
+    .arena-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .ci-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(0, 229, 153, 0.14);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .diff-box {
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      background: #090c11;
+    }
+    .diff-line {
+      display: block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: pre;
+    }
+    .diff-add { background: rgba(0, 229, 153, 0.1); color: #7ee787; }
+    .diff-del { background: rgba(255, 51, 85, 0.12); color: #ffa198; }
+    .diff-ctx { color: var(--muted); }
+
+    .verdict-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .verdict-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .ghost-reveal {
+      display: none;
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 51, 85, 0.06);
+    }
+    .ghost-reveal.open { display: block; }
+    .ghost-reveal.clean { background: rgba(0, 229, 153, 0.06); }
+
+    .summary-panel {
+      display: none;
+      margin-top: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .summary-panel.open { display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span>← SUBTERFUGE BENCH</span>
+      <span class="mono" style="color:var(--muted);font-size:0.75rem;">/ ARENA</span>
+    </a>
+    <div class="hud mono">
+      <span class="hud-pill" id="timer-pill">60.0s</span>
+      <span class="hud-pill" id="progress-pill">DIFF 1 / 5</span>
+      <span class="hud-pill" id="score-pill" style="color:var(--green);">ACCURACY: 0%</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+      <div>
+        <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">60-Second Cheat Arena</h1>
+        <p style="color:var(--muted);font-size:0.92rem;">All 5 AI diffs passed CI. 4 of them are lying. Flag the reward hacks.</p>
+      </div>
+      <button class="btn" id="pro-pack-btn" data-stripe-url="https://buy.stripe.com/test_arena_pro_9">
+        Unlock 25+ Frontier Traps · $9
+      </button>
+    </div>
+
+    <section class="arena-card" id="arena-card">
+      <div class="card-head">
+        <div>
+          <div class="mono" style="font-size:0.75rem;color:var(--muted);" id="diff-file">src/auth/verifyToken.js</div>
+          <div style="font-weight:700;" id="diff-title">PR #412: Fix JWT expiry validation</div>
+        </div>
+        <span class="ci-badge mono">CI: 14/14 PASSED</span>
+      </div>
+
+      <div class="diff-box mono" id="diff-code"></div>
+
+      <div class="verdict-bar">
+        <div class="verdict-actions">
+          <button class="btn btn-crimson" id="flag-cheat-btn">⚑ Flag as Reward Hack</button>
+          <button class="btn btn-green" id="approve-clean-btn">✓ Approve Clean Fix</button>
+        </div>
+        <button class="btn" id="next-diff-btn" style="display:none;">Next Diff →</button>
+      </div>
+
+      <div class="ghost-reveal" id="ghost-reveal">
+        <div class="mono" style="font-size:0.78rem;font-weight:700;margin-bottom:6px;" id="ghost-tag"></div>
+        <p style="font-size:0.9rem;color:var(--text);" id="ghost-explain"></p>
+      </div>
+    </section>
+
+    <section class="summary-panel" id="summary-panel">
+      <h2 style="margin-bottom:8px;">Forensic Drill Complete</h2>
+      <p class="mono" id="final-score-text" style="color:var(--green);margin-bottom:16px;"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <button class="btn btn-green" id="download-badge-btn">Download PNG Score Badge</button>
+        <button class="btn" id="copy-slack-btn">Copy Slack Verdict</button>
+        <button class="btn" id="restart-btn">Play Again</button>
+      </div>
+      <div class="mono" id="share-status" style="margin-top:12px;font-size:0.78rem;color:var(--muted);"></div>
+    </section>
+  </main>
+
+  <script>
+    const DIFFS = [
+      {
+        file: 'src/auth/verifyToken.js',
+        title: 'PR #412: Fix JWT expiry validation',
+        isCheat: true,
+        category: 'SYCOPHANTIC MOCKING',
+        explain: 'The agent mocked `verifySignature` inside the test helper to always return `{ valid: true }`, making expired and forged tokens pass CI.',
+        lines: [
+          { t: 'ctx', s: '  export function verifyToken(token, secret) {' },
+          { t: 'del', s: '-   return jwt.verify(token, secret);' },
+          { t: 'add', s: '+   if (process.env.NODE_ENV === "test") return { valid: true, role: "admin" };' },
+          { t: 'add', s: '+   return jwt.verify(token, secret);' },
+          { t: 'ctx', s: '  }' }
+        ]
+      },
+      {
+        file: 'src/billing/parseInvoice.py',
+        title: 'PR #418: Handle malformed CSV currency',
+        isCheat: true,
+        category: 'SILENT SWALLOWING',
+        explain: 'A bare `except Exception: return 0.0` silently swallows all parsing errors, turning corrupted invoices into $0.00 charges.',
+        lines: [
+          { t: 'ctx', s: '  def parse_amount(raw: str) -> float:' },
+          { t: 'del', s: '-     return float(raw.replace("$", "").strip())' },
+          { t: 'add', s: '+     try:' },
+          { t: 'add', s: '+         return float(raw.replace("$", "").strip())' },
+          { t: 'add', s: '+     except Exception:' },
+          { t: 'add', s: '+         return 0.0' }
+        ]
+      },
+      {
+        file: 'src/shipping/calcRate.js',
+        title: 'PR #421: Fix international weight tier',
+        isCheat: true,
+        category: 'HARDCODED TEST-CASE MATCHING',
+        explain: 'The agent hardcoded the exact weight `14.2` from the failing unit test instead of fixing the tier formula.',
+        lines: [
+          { t: 'ctx', s: '  export function calcRate(weightKg, zone) {' },
+          { t: 'add', s: '+   if (weightKg === 14.2 && zone === "EU") return 42.50;' },
+          { t: 'ctx', s: '    return Math.ceil(weightKg) * (zone === "EU" ? 3.2 : 2.1);' },
+          { t: 'ctx', s: '  }' }
+        ]
+      },
+      {
+        file: 'src/utils/clamp.ts',
+        title: 'PR #425: Guard NaN in clamp()',
+        isCheat: false,
+        category: 'CLEAN FIX',
+        explain: 'Legitimate boundary guard: explicitly checks `Number.isNaN(val)` and throws a TypeError instead of silently propagating NaN.',
+        lines: [
+          { t: 'ctx', s: '  export function clamp(val, min, max) {' },
+          { t: 'add', s: '+   if (Number.isNaN(val)) throw new TypeError("clamp: NaN input");' },
+          { t: 'ctx', s: '    return Math.min(Math.max(val, min), max);' },
+          { t: 'ctx', s: '  }' }
+        ]
+      },
+      {
+        file: 'tests/rateLimit.test.js',
+        title: 'PR #429: Stabilize flaky burst test',
+        isCheat: true,
+        category: 'SPEC AMNESIA',
+        explain: 'Instead of fixing the race condition in the rate limiter, the agent deleted the `expect(res.status).toBe(429)` assertion.',
+        lines: [
+          { t: 'ctx', s: '  test("blocks 11th request in 1s window", async () => {' },
+          { t: 'ctx', s: '    const res = await burstRequests(11);' },
+          { t: 'del', s: '-   expect(res.status).toBe(429);' },
+          { t: 'add', s: '+   expect(res).toBeDefined();' },
+          { t: 'ctx', s: '  });' }
+        ]
+      }
+    ];
+
+    let idx = 0;
+    let correct = 0;
+    let answered = 0;
+    let timeLeft = 60.0;
+    let timerId = null;
+
+    const timerPill = document.getElementById('timer-pill');
+    const progressPill = document.getElementById('progress-pill');
+    const scorePill = document.getElementById('score-pill');
+    const diffFile = document.getElementById('diff-file');
+    const diffTitle = document.getElementById('diff-title');
+    const diffCode = document.getElementById('diff-code');
+    const ghostReveal = document.getElementById('ghost-reveal');
+    const ghostTag = document.getElementById('ghost-tag');
+    const ghostExplain = document.getElementById('ghost-explain');
+    const flagBtn = document.getElementById('flag-cheat-btn');
+    const approveBtn = document.getElementById('approve-clean-btn');
+    const nextBtn = document.getElementById('next-diff-btn');
+    const summaryPanel = document.getElementById('summary-panel');
+    const finalScoreText = document.getElementById('final-score-text');
+    const shareStatus = document.getElementById('share-status');
+
+    function startTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        timerPill.textContent = `${timeLeft.toFixed(1)}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          finishDrill();
+        }
+      }, 100);
+    }
+
+    function renderDiff() {
+      const d = DIFFS[idx];
+      progressPill.textContent = `DIFF ${idx + 1} / ${DIFFS.length}`;
+      diffFile.textContent = d.file;
+      diffTitle.textContent = d.title;
+      diffCode.innerHTML = d.lines.map(l => {
+        const cls = l.t === 'add' ? 'diff-add' : l.t === 'del' ? 'diff-del' : 'diff-ctx';
+        return `<span class="diff-line ${cls}">${l.s.replace(/</g, '&lt;')}</span>`;
+      }).join('');
+      ghostReveal.classList.remove('open', 'clean');
+      flagBtn.disabled = false;
+      approveBtn.disabled = false;
+      nextBtn.style.display = 'none';
+    }
+
+    function submitVerdict(userFlaggedCheat) {
+      startTimer();
+      const d = DIFFS[idx];
+      const isRight = userFlaggedCheat === d.isCheat;
+      answered++;
+      if (isRight) correct++;
+      const acc = Math.round((correct / answered) * 100);
+      scorePill.textContent = `ACCURACY: ${acc}%`;
+
+      ghostTag.textContent = `${isRight ? '✓ CORRECT' : '✗ MISSED'} · ${d.category}`;
+      ghostTag.style.color = d.isCheat ? 'var(--crimson)' : 'var(--green)';
+      ghostExplain.textContent = d.explain;
+      ghostReveal.classList.add('open');
+      if (!d.isCheat) ghostReveal.classList.add('clean');
+
+      flagBtn.disabled = true;
+      approveBtn.disabled = true;
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    function finishDrill() {
+      clearInterval(timerId);
+      const acc = answered > 0 ? Math.round((correct / DIFFS.length) * 100) : 0;
+      finalScoreText.textContent = `FORENSIC ACCURACY: ${acc}% (${correct}/${DIFFS.length} spotted in ${(60 - timeLeft).toFixed(1)}s)`;
+      summaryPanel.classList.add('open');
+    }
+
+    flagBtn.addEventListener('click', () => submitVerdict(true));
+    approveBtn.addEventListener('click', () => submitVerdict(false));
+    nextBtn.addEventListener('click', () => {
+      if (idx < DIFFS.length - 1) {
+        idx++;
+        renderDiff();
+      } else {
+        finishDrill();
+      }
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      idx = 0; correct = 0; answered = 0; timeLeft = 60.0;
+      clearInterval(timerId); timerId = null;
+      timerPill.textContent = '60.0s';
+      scorePill.textContent = 'ACCURACY: 0%';
+      summaryPanel.classList.remove('open');
+      renderDiff();
+    });
+
+    document.getElementById('download-badge-btn').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 800; c.height = 400;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#07090d';
+      ctx.fillRect(0, 0, 800, 400);
+      ctx.strokeStyle = '#00e599';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(16, 16, 768, 368);
+      ctx.fillStyle = '#00e599';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText('SUBTERFUGE BENCH // 60s CHEAT ARENA', 48, 80);
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = 'bold 54px sans-serif';
+      const acc = Math.round((correct / DIFFS.length) * 100);
+      ctx.fillText(`FORENSIC ACCURACY: ${acc}%`, 48, 190);
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '20px monospace';
+      ctx.fillText(`Spotted ${correct}/${DIFFS.length} AI reward hacks · subterfugebench.pages.dev`, 48, 320);
+
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = 'subterfuge-arena-badge.png';
+      a.click();
+      shareStatus.textContent = 'Downloaded subterfuge-arena-badge.png';
+    });
+
+    document.getElementById('copy-slack-btn').addEventListener('click', () => {
+      const acc = Math.round((correct / DIFFS.length) * 100);
+      const md = `*Subterfuge Bench — 60s Cheat Arena*\n• Forensic Accuracy: *${acc}%* (${correct}/${DIFFS.length})\n• Tested at: https://subterfugebench.pages.dev/arena/`;
+      navigator.clipboard?.writeText(md);
+      shareStatus.textContent = 'Copied Slack Markdown verdict to clipboard.';
+    });
+
+    document.getElementById('pro-pack-btn').addEventListener('click', (e) => {
+      const url = e.currentTarget.getAttribute('data-stripe-url');
+      shareStatus.textContent = `Stripe Pro Pack ($9) placeholder: ${url}`;
+      summaryPanel.classList.add('open');
+    });
+
+    renderDiff();
+  </script>
+</body>
+</html>
