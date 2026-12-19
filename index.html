@@ -10,22 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #05070b;
-      --bg-1: #0a0e16;
-      --bg-2: #101622;
-      --bg-3: #161f30;
-      --surface-glass: rgba(13, 18, 28, 0.78);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-0: #f8fafc;
-      --text-1: #94a3b8;
+      --bg-0: #f8fafc;
+      --bg-1: #ffffff;
+      --bg-2: #f1f5f9;
+      --bg-3: #e2e8f0;
+      --surface-glass: rgba(255, 255, 255, 0.92);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-0: #0f172a;
+      --text-1: #334155;
       --text-2: #64748b;
-      --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.18);
-      --crimson: #f43f5e;
-      --crimson-glow: rgba(244, 63, 94, 0.20);
-      --amber: #f59e0b;
-      --cyan: #38bdf8;
+      --emerald: #059669;
+      --emerald-glow: #ecfdf5;
+      --crimson: #e11d48;
+      --crimson-glow: #fff1f2;
+      --amber: #d97706;
+      --cyan: #0284c7;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --lx: 50%;
@@ -37,9 +37,7 @@
 
     html, body {
       height: 100%;
-      background: radial-gradient(1200px 600px at 20% -10%, rgba(56, 189, 248, 0.06), transparent 60%),
-                  radial-gradient(900px 500px at 85% 10%, rgba(244, 63, 94, 0.06), transparent 60%),
-                  var(--bg-0);
+      background: var(--bg-0);
       color: var(--text-0);
       font-family: var(--font-sans);
       font-size: 13px;
@@ -65,8 +63,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 0 16px;
-      background: rgba(10, 14, 22, 0.85);
-      backdrop-filter: blur(12px);
+      background: var(--bg-1);
       border-bottom: 1px solid var(--border);
       height: 48px;
       z-index: 30;
@@ -314,7 +311,7 @@
     .diff-layer-xray {
       position: absolute;
       inset: 0;
-      background: #11070b;
+      background: #fff1f2;
       pointer-events: none;
       clip-path: circle(var(--lens-r) at var(--lx) var(--ly));
       will-change: clip-path;
@@ -430,16 +427,16 @@
     }
 
     /* Syntax tokens */
-    .tok-kw { color: #c084fc; }
-    .tok-str { color: #34d399; }
-    .tok-num { color: #fbbf24; }
+    .tok-kw { color: #7c3aed; font-weight: 500; }
+    .tok-str { color: #059669; }
+    .tok-num { color: #d97706; }
     .tok-com { color: #64748b; font-style: italic; }
 
     /* Right Inspector Rail */
     .inspector-pane {
       display: flex;
       flex-direction: column;
-      background: rgba(10, 14, 22, 0.85);
+      background: var(--bg-1);
       min-height: 0;
       overflow-y: auto;
       padding: 14px 16px;
@@ -621,7 +618,7 @@
       display: grid;
       grid-template-columns: 320px 1fr;
       height: 124px;
-      background: rgba(10, 14, 22, 0.92);
+      background: var(--bg-1);
       border-top: 1px solid var(--border);
       overflow: hidden;
     }
