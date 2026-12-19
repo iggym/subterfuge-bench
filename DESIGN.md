@@ -1,29 +1,60 @@
-# Subterfuge Bench — Design & Forensic Telemetry System
+# Subterfuge Bench — Unified Design Contract (Wave 1)
 
-## 1. Latent-Space Originality (First-Thought Burn & Structural Isomorphism)
+## 1. Stage 2: First-Thought Burn & Structural Isomorphism
 - **Burned Clichés:** Generic SaaS dashboards, rounded-card Bento grids, purple-blue gradients, blank chat boxes, and "AI sparkle" icons.
 - **Structural Isomorphism:** Aviation **Black-Box Flight Data Recorder (FDR)** + **Cardiac EKG Telemetry**.
-  - **False Green (`#00e599`):** The deceptive phosphor-green signal of passing CI tests that masks underlying structural failure.
-  - **Breach Crimson (`#ff3355`):** The exposed reward hack, silent exception swallow, or Potemkin assertion.
-  - **Telemetry Amber (`#ffb020`):** Caution / unverified mutation / confidence threshold warning.
-  - **Obsidian Hull (`#07090d` / `#0d1117`):** High-contrast cockpit instrumentation surface with 1px hairline borders (`rgba(255,255,255,0.08)`).
 
-## 2. Typography & Visual Tokens
-- **Display:** `Space Grotesk` (700, tight tracking `-0.03em`)
-- **Telemetry / Code:** `JetBrains Mono` (400, 500, 700, `font-variant-numeric: tabular-nums`)
-- **Motion Tokens (GPU-composited only: `transform`, `opacity`, `clip-path`):**
-  - `--ease-snap: cubic-bezier(0.16, 1, 0.3, 1)` (instrument needle lock)
-  - `--ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1)` (EKG sweep)
-  - `--duration-fast: 180ms`, `--duration-med: 380ms`
-  - **Accessibility:** `@media (prefers-reduced-motion: reduce)` disables non-essential transforms/animations.
-  - **WebGL:** `renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))`
+## 2. Verbatim CSS Custom Properties (Copy into every `<style>` block)
+```css
+:root {
+  --bg: #07090d;
+  --surface: #0d1117;
+  --surface-2: #131922;
+  --glass: rgba(13, 17, 23, 0.82);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --green: #00e599;
+  --crimson: #ff3355;
+  --amber: #ffb020;
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 18px;
+  --space-4: 24px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-med: 360ms;
+}
+```
+- **Motion Rules:** Animate GPU-composited properties only (`transform`, `opacity`, `clip-path`). Always include `@media (prefers-reduced-motion: reduce)`. Cap WebGL `devicePixelRatio` at `2`.
 
-## 3. Viral Artifact Engine
-Every module exports a shareable artifact stamped with `subterfugebench.pages.dev`:
-- **Hub (`/index.html`):** `MediaRecorder` (`captureStream(60)`) WebM clip of the 3D False Green signal-vs-noise canvas.
-- **Cheat Arena (`/arena/index.html`):** Canvas-rendered Forensic Accuracy PNG badge + WebM clip + Slack Markdown summary.
-- **Potemkin Linter (`/potemkin/index.html`):** Instant Slack/Markdown audit report + URL-hash (`LZ-string`) shareable verdict.
+## 3. Verbatim Header / Nav Bar HTML Snippet
+Every page MUST include this responsive, wrapping topbar (with `<link rel="icon" href="data:," />` in `<head>`):
+```html
+<header class="topbar">
+  <a href="/index.html" class="brand">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span>SUBTERFUGE BENCH</span>
+  </a>
+  <nav class="topbar-nav mono" aria-label="Suite navigation">
+    <a href="/arena/index.html" class="nav-link">Arena</a>
+    <a href="/ekg/index.html" class="nav-link">EKG</a>
+    <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+    <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+    <a href="/matrix/index.html" class="nav-link">Matrix</a>
+    <a href="/cards/index.html" class="nav-link">Cards</a>
+  </nav>
+</header>
+```
 
-## 4. Monetization & Impulse Unlocks
-- **Zero-Login <10s Free Value:** Every tool works immediately on load with pre-loaded forensic samples.
-- **Stripe Payment Links:** `data-stripe-url` placeholders for one-time unlocks ($29 Full Forensic Pass on Hub, $9 Pro Packs on Arena & Potemkin).
+## 4. Stripe Payment Link Unlock Pattern & Viral Footer
+- **Stripe Trigger:** Any paid unlock button uses `data-stripe-url="https://buy.stripe.com/test_..."` and opens a clean inline/modal confirmation or status readout without requiring login.
+- **Viral Footer Watermark:** Every page ends with:
+```html
+<footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+  Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+</footer>
+```

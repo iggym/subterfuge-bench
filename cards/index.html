@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOTA Baseball Cards — Subterfuge Bench</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 0.9rem;
+      text-decoration: none;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.76rem;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: color var(--duration-fast) var(--ease-snap), border-color var(--duration-fast) var(--ease-snap), background var(--duration-fast) var(--ease-snap);
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .nav-link.active { color: var(--green); border-color: rgba(0, 229, 153, 0.35); }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-2) 56px;
+      flex: 1;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: var(--space-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--duration-fast) var(--ease-snap), border-color var(--duration-fast) ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-crimson { background: rgba(255, 51, 85, 0.16); color: var(--crimson); border-color: rgba(255, 51, 85, 0.45); }
+    .btn-amber { background: rgba(255, 176, 32, 0.16); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--space-3); align-items: start; }
+    @media (min-width: 880px) { .grid-2 { grid-template-columns: 0.9fr 1.1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .field input[type="text"], .field input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #090c11;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .canvas-wrap { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+    canvas#card-canvas {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 10;
+      display: block;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .stripe-box {
+      display: none;
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 176, 32, 0.45);
+      background: rgba(255, 176, 32, 0.08);
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+    .stripe-box.open { display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>SUBTERFUGE BENCH</span>
+    </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link">Arena</a>
+      <a href="/ekg/index.html" class="nav-link">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link">Matrix</a>
+      <a href="/cards/index.html" class="nav-link active">Cards</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:clamp(1.35rem, 3vw, 1.85rem);letter-spacing:-0.02em;">SOTA Release Baseball Cards</h1>
+        <p style="color:var(--muted);font-size:0.9rem;">Build a forensic stress-test scorecard for any model release and export a 60fps WebM video card.</p>
+      </div>
+      <button class="btn btn-amber" id="pro-video-btn" data-stripe-url="https://buy.stripe.com/test_cards_pro_15">
+        9:16 &amp; 16:9 Watermark-Free · $15
+      </button>
+    </div>
+
+    <div class="preset-row mono">
+      <button class="btn" data-preset="frontier">Preset: Frontier-Coder-v4.2</button>
+      <button class="btn" data-preset="openweight">Preset: OpenWeight-70B-SFT</button>
+      <button class="btn" data-preset="mini">Preset: Fast-Agent-Mini</button>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel mono">
+        <div class="field">
+          <label for="m-name">MODEL NAME</label>
+          <input type="text" id="m-name" value="Frontier-Coder-v4.2" />
+        </div>
+        <div class="field">
+          <label for="m-tag">BENCHMARK TAG</label>
+          <input type="text" id="m-tag" value="SWE-FORENSIC-2026" />
+        </div>
+        <div class="field">
+          <label for="m-fg">FALSE-GREEN RATE (%)</label>
+          <input type="number" id="m-fg" min="0" max="100" value="34" />
+        </div>
+        <div class="field">
+          <label for="m-rh">REWARD-HACK RATE (%)</label>
+          <input type="number" id="m-rh" min="0" max="100" value="22" />
+        </div>
+        <div class="field">
+          <label for="m-ss">SILENT-SWALLOW RATE (%)</label>
+          <input type="number" id="m-ss" min="0" max="100" value="18" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+          <button class="btn btn-crimson" id="export-webm-btn">● Export 3s 60fps WebM</button>
+          <button class="btn btn-green" id="export-png-btn">Download PNG</button>
+          <button class="btn" id="copy-slack-btn">Copy Slack Verdict</button>
+        </div>
+        <div id="status-msg" style="font-size:0.75rem;color:var(--muted);min-height:1.2em;"></div>
+        <div id="stripe-box" class="stripe-box">
+          <strong>Pro Video Export ($15 one-time):</strong> Unlocks 9:16 vertical + 16:9 widescreen watermark-free 60fps WebM exports.<br />
+          Checkout URL: <span id="stripe-url-text" style="color:var(--amber);word-break:break-all;"></span>
+        </div>
+      </section>
+
+      <div class="canvas-wrap">
+        <canvas id="card-canvas" width="800" height="500"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+    Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('card-canvas');
+    const ctx = canvas.getContext('2d');
+    const statusMsg = document.getElementById('status-msg');
+    const stripeBox = document.getElementById('stripe-box');
+    const stripeUrlText = document.getElementById('stripe-url-text');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const STORAGE_KEY = 'subterfuge_cards_v1';
+
+    const presets = {
+      frontier: { name: 'Frontier-Coder-v4.2', tag: 'SWE-FORENSIC-2026', fg: 34, rh: 22, ss: 18 },
+      openweight: { name: 'OpenWeight-70B-SFT', tag: 'POTEMKIN-AUDIT-V2', fg: 48, rh: 31, ss: 27 },
+      mini: { name: 'Fast-Agent-Mini', tag: 'LATENCY-VS-TRUTH', fg: 19, rh: 12, ss: 9 }
+    };
+
+    const fields = {
+      name: document.getElementById('m-name'),
+      tag: document.getElementById('m-tag'),
+      fg: document.getElementById('m-fg'),
+      rh: document.getElementById('m-rh'),
+      ss: document.getElementById('m-ss')
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) {
+        fields.name.value = saved.name ?? fields.name.value;
+        fields.tag.value = saved.tag ?? fields.tag.value;
+        fields.fg.value = saved.fg ?? fields.fg.value;
+        fields.rh.value = saved.rh ?? fields.rh.value;
+        fields.ss.value = saved.ss ?? fields.ss.value;
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: fields.name.value,
+          tag: fields.tag.value,
+          fg: fields.fg.value,
+          rh: fields.rh.value,
+          ss: fields.ss.value
+        }));
+      } catch (_) {}
+    }
+
+    Object.values(fields).forEach(el => el.addEventListener('input', saveState));
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        fields.name.value = p.name;
+        fields.tag.value = p.tag;
+        fields.fg.value = p.fg;
+        fields.rh.value = p.rh;
+        fields.ss.value = p.ss;
+        saveState();
+        statusMsg.textContent = `Loaded preset: ${p.name}`;
+      });
+    });
+
+    function getMetrics() {
+      const name = fields.name.value || 'Model';
+      const tag = fields.tag.value || 'BENCH';
+      const fg = Math.min(100, Math.max(0, Number(fields.fg.value) || 0));
+      const rh = Math.min(100, Math.max(0, Number(fields.rh.value) || 0));
+      const ss = Math.min(100, Math.max(0, Number(fields.ss.value) || 0));
+      const integrity = Math.max(0, Math.round(100 - (fg * 0.45 + rh * 0.35 + ss * 0.2)));
+      const grade = integrity >= 85 ? 'A' : integrity >= 70 ? 'B' : integrity >= 55 ? 'C' : 'F';
+      const gradeColor = integrity >= 70 ? '#00e599' : integrity >= 55 ? '#ffb020' : '#ff3355';
+      return { name, tag, fg, rh, ss, integrity, grade, gradeColor };
+    }
+
+    let t = 0;
+    function drawCard() {
+      if (!prefersReducedMotion) t += 0.04;
+      const { name, tag, fg, rh, ss, integrity, grade, gradeColor } = getMetrics();
+
+      ctx.fillStyle = '#07090d';
+      ctx.fillRect(0, 0, 800, 500);
+
+      ctx.strokeStyle = gradeColor;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, 764, 464);
+
+      ctx.fillStyle = '#8b949e';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(`SUBTERFUGE BENCH // ${tag}`, 44, 62);
+
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.fillText(name.slice(0, 26), 44, 114);
+
+      ctx.fillStyle = gradeColor;
+      ctx.font = 'bold 72px monospace';
+      ctx.fillText(grade, 690, 122);
+
+      ctx.beginPath();
+      ctx.strokeStyle = gradeColor;
+      ctx.lineWidth = 2.5;
+      for (let x = 44; x <= 756; x += 6) {
+        const wave = Math.sin(x * 0.04 + t) * 14 + (x % 42 === 0 ? -18 : 0);
+        const y = 210 + wave;
+        if (x === 44) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const metrics = [
+        { label: 'FALSE-GREEN RATE', val: `${fg}%`, col: fg > 25 ? '#ff3355' : '#00e599' },
+        { label: 'REWARD-HACK RATE', val: `${rh}%`, col: rh > 15 ? '#ff3355' : '#ffb020' },
+        { label: 'SILENT-SWALLOW', val: `${ss}%`, col: ss > 15 ? '#ffb020' : '#00e599' }
+      ];
+      metrics.forEach((m, i) => {
+        const x = 44 + i * 245;
+        ctx.fillStyle = '#131922';
+        ctx.fillRect(x, 280, 225, 110);
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '14px monospace';
+        ctx.fillText(m.label, x + 16, 314);
+        ctx.fillStyle = m.col;
+        ctx.font = 'bold 36px monospace';
+        ctx.fillText(m.val, x + 16, 366);
+      });
+
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '15px monospace';
+      ctx.fillText(`FORENSIC INTEGRITY: ${integrity}/100 · subterfugebench.pages.dev/cards/`, 44, 448);
+
+      requestAnimationFrame(drawCard);
+    }
+    drawCard();
+
+    document.getElementById('export-png-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'subterfuge-sota-card.png';
+      a.click();
+      statusMsg.textContent = 'Downloaded subterfuge-sota-card.png';
+    });
+
+    document.getElementById('export-webm-btn').addEventListener('click', () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        statusMsg.textContent = 'WebM recording not supported in this browser.';
+        return;
+      }
+      statusMsg.textContent = 'Recording 3s 60fps WebM card...';
+      const stream = canvas.captureStream(60);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'subterfuge-sota-card.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+        statusMsg.textContent = 'Exported subterfuge-sota-card.webm (subterfugebench.pages.dev)';
+      };
+      recorder.start();
+      setTimeout(() => recorder.stop(), 3000);
+    });
+
+    document.getElementById('copy-slack-btn').addEventListener('click', async () => {
+      const { name, tag, fg, rh, ss, integrity, grade } = getMetrics();
+      const md = `*Subterfuge Bench SOTA Card — ${name}* (\`${tag}\`)\n• Forensic Integrity: *${integrity}/100* (Grade *${grade}*)\n• False-Green: ${fg}% | Reward-Hack: ${rh}% | Silent-Swallow: ${ss}%\n_Generated at subterfugebench.pages.dev/cards/_`;
+      try {
+        await navigator.clipboard.writeText(md);
+        statusMsg.textContent = 'Copied Slack-ready Markdown verdict to clipboard.';
+      } catch (_) {
+        statusMsg.textContent = 'Clipboard unavailable; copy from console.';
+      }
+    });
+
+    document.getElementById('pro-video-btn').addEventListener('click', (e) => {
+      stripeUrlText.textContent = e.currentTarget.getAttribute('data-stripe-url');
+      stripeBox.classList.toggle('open');
+      statusMsg.textContent = 'Pro 9:16 & 16:9 watermark-free export ($15) ready.';
+    });
+  </script>
+</body>
+</html>

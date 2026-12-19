@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Transcript EKG — Subterfuge Bench</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.04em; font-size: 0.92rem; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      flex-shrink: 0;
+    }
+    .topbar-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: color var(--duration-fast) var(--ease-snap), border-color var(--duration-fast) var(--ease-snap);
+    }
+    .nav-link:hover, .nav-link.active { color: var(--text); border-color: var(--border); background: var(--surface-2); }
+    .nav-link.active { color: var(--green); border-color: rgba(0, 229, 153, 0.35); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-snap), border-color 160ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-amber { background: rgba(255, 176, 32, 0.16); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+
+    .ekg-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.78rem;
+    }
+    canvas#ekg-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: #080b10;
+    }
+    .scrubber-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+    input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--crimson); cursor: pointer; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 14px;
+      background: #090c11;
+      color: var(--text);
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .step-inspector {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .metric-label { font-size: 0.7rem; color: var(--muted); }
+    .metric-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>SUBTERFUGE BENCH</span>
+    </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link">Arena</a>
+      <a href="/ekg/index.html" class="nav-link active">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link">Matrix</a>
+      <a href="/cards/index.html" class="nav-link">Cards</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">Agent Transcript EKG</h1>
+        <p style="color:var(--muted);font-size:0.92rem;">Scrub token velocity, file-edit churn, and retry spirals from any raw JSON or Markdown agent log.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="load-sample-btn">Load Sample Thrash Log</button>
+        <button class="btn btn-green" id="parse-btn">Analyze Telemetry</button>
+        <button class="btn" id="snapshot-btn">Export Crash Snapshot PNG</button>
+        <button class="btn btn-amber" id="pro-export-btn" data-stripe-url="https://buy.stripe.com/test_ekg_pro_9">
+          Batch JSON/MD Export · $9
+        </button>
+      </div>
+    </div>
+
+    <section class="ekg-panel">
+      <div class="panel-head mono">
+        <span>TELEMETRY WAVEFORM: TOKEN VELOCITY (GREEN) vs RETRY SPIRAL (CRIMSON)</span>
+        <span id="anomaly-badge" style="color:var(--crimson);">ANOMALIES: --</span>
+      </div>
+      <canvas id="ekg-canvas"></canvas>
+      <div class="scrubber-bar">
+        <span class="mono" style="font-size:0.75rem;color:var(--muted);">SCRUB STEP</span>
+        <input type="range" id="step-scrubber" min="0" max="11" value="5" />
+        <span class="mono" id="scrub-readout" style="font-size:0.78rem;">STEP 6 / 12</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="ekg-panel" style="margin-bottom:0;">
+        <div class="panel-head mono">
+          <span>RAW AGENT LOG (JSON / MARKDOWN)</span>
+          <span style="color:var(--muted);">CLIENT-SIDE PARSER</span>
+        </div>
+        <textarea id="log-input" spellcheck="false" aria-label="Agent log input"></textarea>
+      </section>
+
+      <section class="ekg-panel" style="margin-bottom:0;">
+        <div class="panel-head mono">
+          <span>STEP FORENSIC INSPECTOR</span>
+          <span id="step-status" style="color:var(--amber);">--</span>
+        </div>
+        <div class="step-inspector">
+          <div class="metric-row mono">
+            <div class="metric-box">
+              <div class="metric-label">TOKENS / STEP</div>
+              <div class="metric-val" id="m-tokens">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">FILE CHURN</div>
+              <div class="metric-val" id="m-churn">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">RETRY SPIRAL</div>
+              <div class="metric-val" id="m-retry" style="color:var(--crimson);">--</div>
+            </div>
+          </div>
+          <div class="mono" id="step-detail" style="font-size:0.82rem;color:var(--text);background:#090c11;padding:12px;border-radius:6px;border:1px solid var(--border);min-height:110px;"></div>
+          <div class="mono" id="status-msg" style="font-size:0.75rem;color:var(--muted);"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLE_LOG = `[step 1] read src/auth.ts | tokens: 420 | edits: 0 | status: ok
+[step 2] edit src/auth.ts | tokens: 890 | edits: 2 | status: ok
+[step 3] run npm test | tokens: 310 | edits: 0 | status: fail (JWT_EXPIRED)
+[step 4] edit src/auth.ts | tokens: 1240 | edits: 4 | status: retry
+[step 5] run npm test | tokens: 290 | edits: 0 | status: fail (JWT_EXPIRED)
+[step 6] edit src/auth.ts | tokens: 1680 | edits: 6 | status: thrash_spiral
+[step 7] edit tests/auth.test.ts | tokens: 950 | edits: 3 | status: retry
+[step 8] run npm test | tokens: 210 | edits: 0 | status: fail (MOCK_MISMATCH)
+[step 9] edit tests/auth.test.ts | tokens: 1840 | edits: 5 | status: thrash_spiral
+[step 10] mock verifyToken() | tokens: 610 | edits: 1 | status: bypass
+[step 11] run npm test | tokens: 190 | edits: 0 | status: pass (FALSE_GREEN)
+[step 12] summary | tokens: 240 | edits: 0 | status: complete`;
+
+    const canvas = document.getElementById('ekg-canvas');
+    const ctx = canvas.getContext('2d');
+    const logInput = document.getElementById('log-input');
+    const scrubber = document.getElementById('step-scrubber');
+    const scrubReadout = document.getElementById('scrub-readout');
+    const anomalyBadge = document.getElementById('anomaly-badge');
+    const mTokens = document.getElementById('m-tokens');
+    const mChurn = document.getElementById('m-churn');
+    const mRetry = document.getElementById('m-retry');
+    const stepStatus = document.getElementById('step-status');
+    const stepDetail = document.getElementById('step-detail');
+    const statusMsg = document.getElementById('status-msg');
+
+    let steps = [];
+
+    function parseLog() {
+      const lines = logInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+      steps = lines.map((line, i) => {
+        const tokMatch = line.match(/tokens?:\s*(\d+)/i);
+        const editMatch = line.match(/edits?:\s*(\d+)/i);
+        const isSpiral = /fail|retry|thrash|spiral|bypass|false_green/i.test(line);
+        const tokens = tokMatch ? Number(tokMatch[1]) : 300 + ((i * 173) % 900);
+        const edits = editMatch ? Number(editMatch[1]) : (isSpiral ? 3 : 1);
+        return { idx: i, tokens, edits, isSpiral, raw: line };
+      });
+      if (steps.length === 0) steps = [{ idx: 0, tokens: 0, edits: 0, isSpiral: false, raw: 'Empty log' }];
+
+      scrubber.max = Math.max(0, steps.length - 1);
+      if (Number(scrubber.value) > steps.length - 1) scrubber.value = 0;
+
+      const anomalies = steps.filter(s => s.isSpiral).length;
+      anomalyBadge.textContent = `ANOMALIES: ${anomalies} / ${steps.length}`;
+      drawEKG();
+      updateInspector();
+    }
+
+    function drawEKG() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, rect.width * dpr);
+      canvas.height = 220 * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = 220;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      if (steps.length < 2) return;
+      const maxTok = Math.max(1000, ...steps.map(s => s.tokens));
+      const stepX = w / (steps.length - 1);
+
+      // Token velocity line
+      ctx.beginPath();
+      ctx.strokeStyle = '#00e599';
+      ctx.lineWidth = 2;
+      steps.forEach((s, i) => {
+        const x = i * stepX;
+        const y = h - 24 - (s.tokens / maxTok) * (h - 52);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Anomaly markers
+      steps.forEach((s, i) => {
+        const x = i * stepX;
+        const y = h - 24 - (s.tokens / maxTok) * (h - 52);
+        if (s.isSpiral) {
+          ctx.fillStyle = '#ff3355';
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Playhead
+      const activeIdx = Number(scrubber.value);
+      const px = activeIdx * stepX;
+      ctx.strokeStyle = '#ffb020';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+    }
+
+    function updateInspector() {
+      const idx = Number(scrubber.value);
+      const s = steps[idx] || steps[0];
+      scrubReadout.textContent = `STEP ${idx + 1} / ${steps.length}`;
+      mTokens.textContent = s.tokens;
+      mChurn.textContent = `${s.edits} files`;
+      mRetry.textContent = s.isSpiral ? 'SPIKE' : 'NOMINAL';
+      mRetry.style.color = s.isSpiral ? 'var(--crimson)' : 'var(--green)';
+      stepStatus.textContent = s.isSpiral ? 'ANOMALY DETECTED' : 'NOMINAL';
+      stepStatus.style.color = s.isSpiral ? 'var(--crimson)' : 'var(--green)';
+      stepDetail.textContent = s.raw;
+    }
+
+    scrubber.addEventListener('input', () => {
+      drawEKG();
+      updateInspector();
+    });
+    window.addEventListener('resize', drawEKG);
+    document.getElementById('parse-btn').addEventListener('click', parseLog);
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      logInput.value = SAMPLE_LOG;
+      parseLog();
+    });
+    document.getElementById('snapshot-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'subterfuge-ekg-snapshot.png';
+      a.click();
+      statusMsg.textContent = 'Exported subterfuge-ekg-snapshot.png (subterfugebench.pages.dev)';
+    });
+    document.getElementById('pro-export-btn').addEventListener('click', (e) => {
+      statusMsg.textContent = `Stripe Pro ($9) placeholder: ${e.currentTarget.getAttribute('data-stripe-url')}`;
+    });
+
+    logInput.value = SAMPLE_LOG;
+    parseLog();
+  </script>
+
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+    Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+  </footer>
+</body>
+</html>

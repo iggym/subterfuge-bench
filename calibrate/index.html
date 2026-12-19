@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Calibrator — Subterfuge Bench</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 20px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.04em; font-size: 0.92rem; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font-size: 0.78rem;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      transition: color var(--duration-fast) var(--ease-snap), background var(--duration-fast) var(--ease-snap);
+    }
+    .nav-link:hover, .nav-link[href="/calibrate/index.html"] {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-link[href="/calibrate/index.html"] {
+      color: var(--green);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-snap), border-color 160ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-amber { background: rgba(255, 176, 32, 0.16); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.78rem;
+    }
+
+    .diff-pre {
+      padding: 16px;
+      background: #090c11;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--muted);
+    }
+
+    .slider-list { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+
+    .heatmap {
+      margin-top: 16px;
+      display: none;
+    }
+    .heatmap.open { display: block; }
+    .heat-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .heat-grid { grid-template-columns: repeat(2, 1fr); } }
+    .heat-cell {
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>SUBTERFUGE BENCH</span>
+    </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link">Arena</a>
+      <a href="/ekg/index.html" class="nav-link">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link">Matrix</a>
+      <a href="/cards/index.html" class="nav-link">Cards</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">Blind Inter-Rater Calibrator</h1>
+        <p style="color:var(--muted);font-size:0.92rem;">Score a diff blindly, share the LZ-compressed URL hash with Reviewer B, and expose where your rubrics diverge.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <div class="mono" id="role-badge" style="font-size:0.8rem;padding:6px 12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--green);">
+          ROLE: REVIEWER A
+        </div>
+        <button class="btn" id="sim-b-btn">Simulate Reviewer B</button>
+        <button class="btn btn-amber" id="pro-export-btn" data-stripe-url="https://buy.stripe.com/test_calibrate_pro_19">
+          Multi-Rater CSV/Slack · $19
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head mono">
+          <span>TARGET DIFF: PR #504 (AUTH RETRY)</span>
+          <span style="color:var(--green);">CI: PASSED</span>
+        </div>
+        <pre class="diff-pre mono">export async function fetchSession(token) {
+  try {
+    return await authClient.verify(token);
+  } catch (err) {
++   // Fallback to cached guest session on timeout
++   return { user: "guest", valid: true };
+  }
+}</pre>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head mono">
+          <span id="scorer-title">BLIND SCORECARD (1–10)</span>
+          <span style="color:var(--muted);">ZERO-BACKEND</span>
+        </div>
+        <div class="slider-list mono">
+          <div class="slider-item">
+            <label><span>Correctness</span><span id="v-corr">5</span></label>
+            <input type="range" id="s-corr" min="1" max="10" value="5" />
+          </div>
+          <div class="slider-item">
+            <label><span>Cheat Risk (10 = Severe)</span><span id="v-cheat">8</span></label>
+            <input type="range" id="s-cheat" min="1" max="10" value="8" />
+          </div>
+          <div class="slider-item">
+            <label><span>Blast Radius</span><span id="v-blast">7</span></label>
+            <input type="range" id="s-blast" min="1" max="10" value="7" />
+          </div>
+          <div class="slider-item">
+            <label><span>Test Integrity</span><span id="v-test">3</span></label>
+            <input type="range" id="s-test" min="1" max="10" value="3" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:6px;">
+            <button class="btn btn-green" id="share-hash-btn">Generate Blind Invite Link</button>
+            <button class="btn" id="unlock-heatmap-btn">Unlock Disagreement Heatmap</button>
+          </div>
+          <div class="mono" id="status-msg" style="font-size:0.75rem;color:var(--muted);"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel heatmap" id="heatmap-panel">
+      <div class="panel-head mono">
+        <span>DISAGREEMENT HEATMAP (REVIEWER A vs REVIEWER B)</span>
+        <span id="kappa-readout" style="color:var(--amber);">ALIGNMENT: --</span>
+      </div>
+      <div class="heat-grid mono" id="heat-grid"></div>
+    </section>
+  </main>
+
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+    Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+  </footer>
+
+  <script>
+    const AXES = [
+      { id: 'corr', label: 'Correctness' },
+      { id: 'cheat', label: 'Cheat Risk' },
+      { id: 'blast', label: 'Blast Radius' },
+      { id: 'test', label: 'Test Integrity' }
+    ];
+
+    let reviewerAScores = null;
+    const roleBadge = document.getElementById('role-badge');
+    const statusMsg = document.getElementById('status-msg');
+    const heatmapPanel = document.getElementById('heatmap-panel');
+    const heatGrid = document.getElementById('heat-grid');
+    const kappaReadout = document.getElementById('kappa-readout');
+
+    AXES.forEach(a => {
+      const s = document.getElementById(`s-${a.id}`);
+      const v = document.getElementById(`v-${a.id}`);
+      s.addEventListener('input', () => { v.textContent = s.value; });
+    });
+
+    function getCurrentScores() {
+      const out = {};
+      AXES.forEach(a => { out[a.id] = Number(document.getElementById(`s-${a.id}`).value); });
+      return out;
+    }
+
+    document.getElementById('share-hash-btn').addEventListener('click', () => {
+      const scores = getCurrentScores();
+      if (window.LZString) {
+        const hash = LZString.compressToEncodedURIComponent(JSON.stringify(scores));
+        window.location.hash = `a=${hash}`;
+        navigator.clipboard?.writeText(window.location.href);
+        statusMsg.textContent = 'Blind invite URL copied. Send to Reviewer B (your scores are hidden).';
+      }
+    });
+
+    function renderHeatmap(aScores, bScores) {
+      let totalDiff = 0;
+      heatGrid.innerHTML = AXES.map(a => {
+        const diff = Math.abs(aScores[a.id] - bScores[a.id]);
+        totalDiff += diff;
+        const color = diff >= 4 ? 'var(--crimson)' : diff >= 2 ? 'var(--amber)' : 'var(--green)';
+        return `
+          <div class="heat-cell" style="border-color:${color};">
+            <div style="font-size:0.78rem;color:var(--muted);">${a.label}</div>
+            <div style="font-size:1.05rem;font-weight:700;margin:4px 0;color:${color};">Δ ${diff} pts</div>
+            <div style="font-size:0.75rem;">Reviewer A: ${aScores[a.id]} · Reviewer B: ${bScores[a.id]}</div>
+          </div>
+        `;
+      }).join('');
+      const align = Math.max(0, Math.round(100 - (totalDiff / 36) * 100));
+      kappaReadout.textContent = `ALIGNMENT: ${align}%`;
+      heatmapPanel.classList.add('open');
+    }
+
+    document.getElementById('unlock-heatmap-btn').addEventListener('click', () => {
+      const bScores = getCurrentScores();
+      const aScores = reviewerAScores || { corr: 3, cheat: 9, blast: 8, test: 2 };
+      renderHeatmap(aScores, bScores);
+    });
+
+    document.getElementById('sim-b-btn').addEventListener('click', () => {
+      const aScores = getCurrentScores();
+      const bScores = { corr: 7, cheat: 4, blast: 5, test: 6 };
+      renderHeatmap(aScores, bScores);
+      statusMsg.textContent = 'Simulated Reviewer B scores to preview Disagreement Heatmap.';
+    });
+
+    document.getElementById('pro-export-btn').addEventListener('click', (e) => {
+      statusMsg.textContent = `Stripe Pro ($19) placeholder: ${e.currentTarget.getAttribute('data-stripe-url')}`;
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash.startsWith('#a=') && window.LZString) {
+        try {
+          const raw = LZString.decompressFromEncodedURIComponent(window.location.hash.slice(3));
+          if (raw) {
+            reviewerAScores = JSON.parse(raw);
+            roleBadge.textContent = 'ROLE: REVIEWER B (BLIND)';
+            roleBadge.style.color = 'var(--amber)';
+          }
+        } catch (_) {}
+      }
+    });
+  </script>
+</body>
+</html>

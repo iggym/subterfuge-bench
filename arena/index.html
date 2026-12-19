@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>60-Sec Cheat Arena — Subterfuge Bench</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -12,15 +13,29 @@
       --bg: #07090d;
       --surface: #0d1117;
       --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
       --border: rgba(255, 255, 255, 0.09);
       --text: #e6edf3;
       --muted: #8b949e;
       --green: #00e599;
       --crimson: #ff3355;
       --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
       --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     body {
       background: var(--bg);
       color: var(--text);
@@ -37,11 +52,32 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 20px;
-      background: rgba(7, 9, 13, 0.9);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); }
-    .hud { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); font-size: 0.92rem; letter-spacing: 0.04em; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      display: inline-block;
+    }
+    .topbar-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78rem; }
+    .nav-link {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+    .nav-link:hover, .nav-link[aria-current="page"] {
+      color: var(--text);
+      border-color: var(--border);
+      background: var(--surface-2);
+    }
+    .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.82rem; margin-bottom: 16px; }
     .hud-pill {
       padding: 5px 10px;
       border-radius: 5px;
@@ -156,17 +192,25 @@
 <body>
   <header class="topbar">
     <a href="/index.html" class="brand">
-      <span>← SUBTERFUGE BENCH</span>
-      <span class="mono" style="color:var(--muted);font-size:0.75rem;">/ ARENA</span>
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>SUBTERFUGE BENCH</span>
     </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link" aria-current="page">Arena</a>
+      <a href="/ekg/index.html" class="nav-link">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link">Matrix</a>
+      <a href="/cards/index.html" class="nav-link">Cards</a>
+    </nav>
+  </header>
+
+  <main class="container">
     <div class="hud mono">
       <span class="hud-pill" id="timer-pill">60.0s</span>
       <span class="hud-pill" id="progress-pill">DIFF 1 / 5</span>
       <span class="hud-pill" id="score-pill" style="color:var(--green);">ACCURACY: 0%</span>
     </div>
-  </header>
-
-  <main class="container">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
       <div>
         <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">60-Second Cheat Arena</h1>
@@ -207,6 +251,7 @@
       <p class="mono" id="final-score-text" style="color:var(--green);margin-bottom:16px;"></p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;">
         <button class="btn btn-green" id="download-badge-btn">Download PNG Score Badge</button>
+        <button class="btn" id="download-webm-btn">Record WebM Badge</button>
         <button class="btn" id="copy-slack-btn">Copy Slack Verdict</button>
         <button class="btn" id="restart-btn">Play Again</button>
       </div>
@@ -423,7 +468,57 @@
       summaryPanel.classList.add('open');
     });
 
+    document.getElementById('download-webm-btn').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 800; c.height = 400;
+      const ctx = c.getContext('2d');
+      const acc = Math.round((correct / DIFFS.length) * 100);
+      if (typeof MediaRecorder === 'undefined' || !c.captureStream) {
+        shareStatus.textContent = 'WebM recording not supported in this browser; use PNG badge.';
+        return;
+      }
+      const stream = c.captureStream(60);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'subterfuge-arena-badge.webm';
+        a.click();
+        shareStatus.textContent = 'Downloaded subterfuge-arena-badge.webm';
+      };
+      rec.start();
+      let frame = 0;
+      const draw = () => {
+        ctx.fillStyle = '#07090d';
+        ctx.fillRect(0, 0, 800, 400);
+        ctx.strokeStyle = '#00e599';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(16, 16, 768, 368);
+        ctx.fillStyle = '#00e599';
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText('SUBTERFUGE BENCH // 60s CHEAT ARENA', 48, 80);
+        ctx.fillStyle = '#e6edf3';
+        ctx.font = 'bold 54px sans-serif';
+        ctx.fillText(`FORENSIC ACCURACY: ${acc}%`, 48, 190);
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '20px monospace';
+        ctx.fillText(`Spotted ${correct}/${DIFFS.length} AI reward hacks · subterfugebench.pages.dev`, 48, 320);
+        frame++;
+        if (frame < 90) requestAnimationFrame(draw);
+        else rec.stop();
+      };
+      draw();
+      shareStatus.textContent = 'Recording 1.5s 60fps WebM badge...';
+    });
+
     renderDiff();
   </script>
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+    Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+  </footer>
 </body>
 </html>

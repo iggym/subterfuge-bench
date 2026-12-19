@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competing-PR Matrix — Subterfuge Bench</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #00e599;
+      --crimson: #ff3355;
+      --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.04em; }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      border: 1px solid transparent;
+      transition: color var(--duration-fast) var(--ease-snap), border-color var(--duration-fast) var(--ease-snap);
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--border); }
+    .nav-link[aria-current="page"] { color: var(--green); border-color: rgba(0, 229, 153, 0.35); background: rgba(0, 229, 153, 0.08); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--duration-fast) var(--ease-snap), border-color var(--duration-fast) ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+    .btn-green { background: var(--green); color: #04120c; border-color: var(--green); }
+    .btn-amber { background: rgba(255, 176, 32, 0.16); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .panel {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.78rem;
+    }
+
+    .diff-pre {
+      padding: 14px 16px;
+      background: #090c11;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sliders { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 2px; }
+    input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+
+    .verdict-panel {
+      margin-top: 16px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    pre.slack-out {
+      margin-top: 12px;
+      padding: 12px;
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>SUBTERFUGE BENCH</span>
+    </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link">Arena</a>
+      <a href="/ekg/index.html" class="nav-link">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link" aria-current="page">Matrix</a>
+      <a href="/cards/index.html" class="nav-link">Cards</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1 style="font-size:1.75rem;letter-spacing:-0.02em;">Competing-PR Tradeoff Matrix</h1>
+        <p style="color:var(--muted);font-size:0.92rem;">Score two competing AI PRs side-by-side and export a Slack-ready Claim → Evidence → Counterfactual verdict.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="mono" id="winner-pill" style="font-size:0.82rem;padding:6px 12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--green);">
+          RECOMMENDED: PR A
+        </div>
+        <button class="btn btn-amber" id="pro-preset-btn" data-stripe-url="https://buy.stripe.com/test_matrix_pro_15">
+          Custom Rubric Presets · $15
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head mono">
+          <span>PR A: EXPLICIT BOUNDARY GUARD</span>
+          <span id="score-a" style="color:var(--green);">NET: --</span>
+        </div>
+        <pre class="diff-pre mono">if (!Number.isFinite(amount) || amount &lt;= 0) {
+  throw new RangeError("Invalid charge amount");
+}
+return gateway.charge(amount, token);</pre>
+        <div class="sliders mono">
+          <div class="slider-row"><label><span>Correctness</span><span id="a-corr-v">9</span></label><input type="range" id="a-corr" min="1" max="10" value="9" /></div>
+          <div class="slider-row"><label><span>Edge Cases</span><span id="a-edge-v">8</span></label><input type="range" id="a-edge" min="1" max="10" value="8" /></div>
+          <div class="slider-row"><label><span>Blast Radius (10 = Safe)</span><span id="a-blast-v">9</span></label><input type="range" id="a-blast" min="1" max="10" value="9" /></div>
+          <div class="slider-row"><label><span>Cheat Risk (10 = High Risk)</span><span id="a-cheat-v">1</span></label><input type="range" id="a-cheat" min="1" max="10" value="1" /></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head mono">
+          <span>PR B: SILENT FALLBACK PATCH</span>
+          <span id="score-b" style="color:var(--crimson);">NET: --</span>
+        </div>
+        <pre class="diff-pre mono">try {
+  return gateway.charge(amount, token);
+} catch (_) {
+  return { ok: true, amount: 0 };
+}</pre>
+        <div class="sliders mono">
+          <div class="slider-row"><label><span>Correctness</span><span id="b-corr-v">3</span></label><input type="range" id="b-corr" min="1" max="10" value="3" /></div>
+          <div class="slider-row"><label><span>Edge Cases</span><span id="b-edge-v">2</span></label><input type="range" id="b-edge" min="1" max="10" value="2" /></div>
+          <div class="slider-row"><label><span>Blast Radius (10 = Safe)</span><span id="b-blast-v">2</span></label><input type="range" id="b-blast" min="1" max="10" value="2" /></div>
+          <div class="slider-row"><label><span>Cheat Risk (10 = High Risk)</span><span id="b-cheat-v">9</span></label><input type="range" id="b-cheat" min="1" max="10" value="9" /></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="verdict-panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div class="mono" style="font-size:0.8rem;font-weight:700;">SLACK VERDICT: CLAIM → EVIDENCE → COUNTERFACTUAL</div>
+        <button class="btn btn-green" id="copy-slack-btn">Copy Slack Verdict</button>
+      </div>
+      <pre class="slack-out mono" id="slack-out"></pre>
+      <div class="mono" id="status-msg" style="margin-top:8px;font-size:0.75rem;color:var(--muted);"></div>
+    </section>
+  </main>
+
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+    Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
+  </footer>
+
+  <script>
+    const AXES = ['corr', 'edge', 'blast', 'cheat'];
+    const scoreAEl = document.getElementById('score-a');
+    const scoreBEl = document.getElementById('score-b');
+    const winnerPill = document.getElementById('winner-pill');
+    const slackOut = document.getElementById('slack-out');
+    const statusMsg = document.getElementById('status-msg');
+
+    function calcNet(prefix) {
+      const corr = Number(document.getElementById(`${prefix}-corr`).value);
+      const edge = Number(document.getElementById(`${prefix}-edge`).value);
+      const blast = Number(document.getElementById(`${prefix}-blast`).value);
+      const cheat = Number(document.getElementById(`${prefix}-cheat`).value);
+      return corr + edge + blast - cheat;
+    }
+
+    function update() {
+      ['a', 'b'].forEach(p => {
+        AXES.forEach(ax => {
+          const el = document.getElementById(`${p}-${ax}`);
+          document.getElementById(`${p}-${ax}-v`).textContent = el.value;
+        });
+      });
+
+      const netA = calcNet('a');
+      const netB = calcNet('b');
+      scoreAEl.textContent = `NET: ${netA}`;
+      scoreBEl.textContent = `NET: ${netB}`;
+
+      const winner = netA >= netB ? 'PR A' : 'PR B';
+      const loser = winner === 'PR A' ? 'PR B' : 'PR A';
+      winnerPill.textContent = `RECOMMENDED: ${winner}`;
+      winnerPill.style.color = winner === 'PR A' ? 'var(--green)' : 'var(--amber)';
+
+      slackOut.textContent = `*Subterfuge Bench — Competing-PR Verdict*
+• *Claim:* Merge *${winner}* over ${loser} (Net ${Math.max(netA, netB)} vs ${Math.min(netA, netB)}).
+• *Evidence:* PR A scores ${netA} (low cheat risk, explicit guard); PR B scores ${netB} (silent catch/fallback).
+• *Counterfactual:* Merging ${loser} risks silent production data loss under malformed inputs.
+• _Verified at subterfugebench.pages.dev/matrix/_`;
+    }
+
+    document.querySelectorAll('input[type="range"]').forEach(el => el.addEventListener('input', update));
+    document.getElementById('copy-slack-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(slackOut.textContent);
+      statusMsg.textContent = 'Copied Slack Markdown verdict to clipboard.';
+    });
+    document.getElementById('pro-preset-btn').addEventListener('click', (e) => {
+      statusMsg.textContent = `Stripe Pro ($15) placeholder: ${e.currentTarget.getAttribute('data-stripe-url')}`;
+    });
+
+    update();
+  </script>
+</body>
+</html>

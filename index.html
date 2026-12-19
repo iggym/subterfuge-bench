@@ -22,14 +22,23 @@
       --bg: #07090d;
       --surface: #0d1117;
       --surface-2: #131922;
+      --glass: rgba(13, 17, 23, 0.82);
       --border: rgba(255, 255, 255, 0.09);
       --text: #e6edf3;
       --muted: #8b949e;
       --green: #00e599;
       --crimson: #ff3355;
       --amber: #ffb020;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
       --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 160ms;
+      --duration-med: 360ms;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,7 +69,7 @@
       justify-content: space-between;
       gap: 8px;
       padding: 10px 16px;
-      background: rgba(7, 9, 13, 0.85);
+      background: var(--glass);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -71,6 +80,8 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       font-size: 0.95rem;
+      color: var(--text);
+      text-decoration: none;
     }
     .pulse-dot {
       width: 8px;
@@ -84,11 +95,26 @@
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.4; transform: scale(0.85); }
     }
-    .topbar-actions {
+    .topbar-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+    }
+    .nav-link {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-decoration: none;
+      transition: transform var(--duration-fast) var(--ease-snap), color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
     }
 
     .btn {
@@ -344,18 +370,18 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <a href="/index.html" class="brand">
       <span class="pulse-dot" aria-hidden="true"></span>
       <span>SUBTERFUGE BENCH</span>
-      <span class="mono" style="color:var(--muted);font-size:0.72rem;">FDR-v1.0</span>
-    </div>
-    <div class="topbar-actions">
-      <a href="/arena/index.html" class="btn">60s Arena</a>
-      <a href="/potemkin/index.html" class="btn">Potemkin Linter</a>
-      <button id="stripe-pass-btn" class="btn btn-primary" data-stripe-url="https://buy.stripe.com/test_full_forensic_pass_29">
-        Unlock Pass · $29
-      </button>
-    </div>
+    </a>
+    <nav class="topbar-nav mono" aria-label="Suite navigation">
+      <a href="/arena/index.html" class="nav-link">Arena</a>
+      <a href="/ekg/index.html" class="nav-link">EKG</a>
+      <a href="/potemkin/index.html" class="nav-link">Potemkin</a>
+      <a href="/calibrate/index.html" class="nav-link">Calibrate</a>
+      <a href="/matrix/index.html" class="nav-link">Matrix</a>
+      <a href="/cards/index.html" class="nav-link">Cards</a>
+    </nav>
   </header>
 
   <main>
@@ -368,8 +394,10 @@
         </p>
         <div class="hero-controls">
           <a href="/arena/index.html" class="btn btn-primary">Launch 60-Sec Cheat Arena →</a>
-          <a href="/potemkin/index.html" class="btn">Run Potemkin Linter</a>
           <button id="export-webm-btn" class="btn btn-crimson">● Export 3s WebM Clip</button>
+          <button id="stripe-pass-btn" class="btn" data-stripe-url="https://buy.stripe.com/test_full_forensic_pass_29">
+            Unlock Full Forensic Pass · $29
+          </button>
         </div>
         <div class="mono" id="export-status" style="font-size:0.75rem;color:var(--muted);min-height:1.2em;"></div>
       </div>
@@ -440,14 +468,14 @@
           <div>
             <div class="module-top mono">
               <span>MODULE 02</span>
-              <span class="badge badge-soon">PHASE 2</span>
+              <span class="badge badge-live">LIVE</span>
             </div>
             <h3>Transcript EKG</h3>
             <p>Paste raw agent logs to scrub thrash loops, retry spikes, and silent failure cascades.</p>
           </div>
           <div class="module-meta mono">
             <span>Free · Export $9</span>
-            <span class="btn" style="opacity:0.5;cursor:not-allowed;">Coming Soon</span>
+            <a href="/ekg/index.html" class="btn btn-primary">Launch →</a>
           </div>
         </article>
 
@@ -455,14 +483,14 @@
           <div>
             <div class="module-top mono">
               <span>MODULE 04</span>
-              <span class="badge badge-soon">PHASE 2</span>
+              <span class="badge badge-live">LIVE</span>
             </div>
             <h3>Blind Calibrator</h3>
             <p>2-player blind diff scoring via URL hash with an instant Disagreement Heatmap.</p>
           </div>
           <div class="module-meta mono">
             <span>Free · Rubric Pro $19</span>
-            <span class="btn" style="opacity:0.5;cursor:not-allowed;">Coming Soon</span>
+            <a href="/calibrate/index.html" class="btn btn-primary">Launch →</a>
           </div>
         </article>
 
@@ -470,14 +498,14 @@
           <div>
             <div class="module-top mono">
               <span>MODULE 05</span>
-              <span class="badge badge-soon">PHASE 2</span>
+              <span class="badge badge-live">LIVE</span>
             </div>
             <h3>Competing-PR Matrix</h3>
             <p>Side-by-side A/B diff scorer for Blast Radius, Cheat Risk, and Edge Cases.</p>
           </div>
           <div class="module-meta mono">
             <span>Free · Slack Verdict $15</span>
-            <span class="btn" style="opacity:0.5;cursor:not-allowed;">Coming Soon</span>
+            <a href="/matrix/index.html" class="btn btn-primary">Launch →</a>
           </div>
         </article>
 
@@ -485,21 +513,21 @@
           <div>
             <div class="module-top mono">
               <span>MODULE 06</span>
-              <span class="badge badge-soon">PHASE 2</span>
+              <span class="badge badge-live">LIVE</span>
             </div>
             <h3>SOTA Baseball Cards</h3>
             <p>Build visual stress-test scorecards for any model release and export 60fps WebM cards.</p>
           </div>
           <div class="module-meta mono">
             <span>Free · 9:16 Video $15</span>
-            <span class="btn" style="opacity:0.5;cursor:not-allowed;">Coming Soon</span>
+            <a href="/cards/index.html" class="btn btn-primary">Launch →</a>
           </div>
         </article>
       </div>
     </section>
   </main>
 
-  <footer class="mono">
+  <footer class="mono" style="border-top:1px solid var(--border);padding:20px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
     Subterfuge Bench · Zero-Build Forensic Suite · subterfugebench.pages.dev
   </footer>
 
