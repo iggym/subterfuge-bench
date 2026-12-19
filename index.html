@@ -4,27 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SUBTERFUGE BENCH — Forensic Autopsy Bench</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23f43f5e'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f43f5e'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #07090d;
-      --bg-1: #0c1017;
-      --bg-2: #121822;
-      --bg-3: #18202c;
-      --border: #232d3d;
-      --border-strong: #324056;
-      --text-0: #eef2f7;
-      --text-1: #9fb0c7;
+      --bg-0: #05070b;
+      --bg-1: #0a0e16;
+      --bg-2: #101622;
+      --bg-3: #161f30;
+      --surface-glass: rgba(13, 18, 28, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-0: #f8fafc;
+      --text-1: #94a3b8;
       --text-2: #64748b;
       --emerald: #10b981;
-      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --emerald-glow: rgba(16, 185, 129, 0.18);
       --crimson: #f43f5e;
-      --crimson-dim: rgba(244, 63, 94, 0.16);
+      --crimson-glow: rgba(244, 63, 94, 0.20);
       --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.14);
       --cyan: #38bdf8;
-      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --lx: 50%;
       --ly: 45%;
       --lens-r: 0px;
@@ -34,11 +37,13 @@
 
     html, body {
       height: 100%;
-      background: var(--bg-0);
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(56, 189, 248, 0.06), transparent 60%),
+                  radial-gradient(900px 500px at 85% 10%, rgba(244, 63, 94, 0.06), transparent 60%),
+                  var(--bg-0);
       color: var(--text-0);
       font-family: var(--font-sans);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -48,29 +53,29 @@
     /* App Shell: 100vh desktop */
     .app-shell {
       display: grid;
-      grid-template-rows: 44px minmax(0, 1fr) 120px;
+      grid-template-rows: 48px minmax(0, 1fr) 124px;
       height: 100vh;
       width: 100vw;
-      background: var(--bg-0);
     }
 
-    /* 1. Top Command Rail (44px) */
+    /* 1. Top Command Rail */
     .top-rail {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 0 14px;
-      background: var(--bg-1);
+      padding: 0 16px;
+      background: rgba(10, 14, 22, 0.85);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      height: 44px;
+      height: 48px;
       z-index: 30;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-family: var(--font-mono);
       font-weight: 700;
       font-size: 12px;
@@ -79,21 +84,25 @@
       white-space: nowrap;
     }
 
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      background: var(--crimson);
-      box-shadow: 0 0 10px var(--crimson);
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+      font-size: 11px;
+      color: #fff;
     }
 
     .case-switcher {
       display: flex;
       align-items: center;
       gap: 4px;
-      background: var(--bg-0);
+      background: rgba(255, 255, 255, 0.03);
       padding: 3px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
     }
 
@@ -104,23 +113,31 @@
       color: var(--text-1);
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 4px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
       white-space: nowrap;
     }
 
-    .case-btn:hover { color: var(--text-0); background: var(--bg-2); }
+    .case-btn:hover { color: var(--text-0); background: rgba(255, 255, 255, 0.05); }
     .case-btn.active {
       background: var(--bg-3);
       color: var(--text-0);
       border-color: var(--border-strong);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
     }
     .case-btn.clean-tab.active {
-      border-color: rgba(16, 185, 129, 0.5);
+      border-color: rgba(16, 185, 129, 0.45);
       color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .rail-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     .rail-links {
@@ -140,23 +157,24 @@
 
     .pro-btn {
       appearance: none;
-      background: transparent;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
       border: 1px solid var(--border-strong);
-      color: var(--text-1);
-      font-family: var(--font-mono);
+      color: var(--text-0);
+      font-family: var(--font-sans);
       font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 4px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
-      transition: border-color 140ms ease, color 140ms ease;
+      transition: border-color 150ms ease, color 150ms ease, transform 120ms ease;
     }
     .pro-btn:hover { border-color: var(--amber); color: var(--amber); }
 
-    /* 2. Main Split Stage (65% / 35%) */
+    /* 2. Main Split Stage */
     .split-stage {
       display: grid;
-      grid-template-columns: 65% 35%;
+      grid-template-columns: 64% 36%;
       min-height: 0;
       overflow: hidden;
     }
@@ -167,7 +185,7 @@
       display: flex;
       flex-direction: column;
       border-right: 1px solid var(--border);
-      background: var(--bg-0);
+      background: rgba(5, 7, 11, 0.6);
       min-height: 0;
       overflow: hidden;
     }
@@ -177,8 +195,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
-      background: var(--bg-1);
+      padding: 10px 16px;
+      background: rgba(10, 14, 22, 0.7);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -212,22 +230,24 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 9px;
-      border-radius: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      background: var(--emerald-dim);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: var(--emerald-glow);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.12);
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
     }
 
     .ci-badge.failed {
-      background: var(--crimson-dim);
-      color: var(--crimson);
-      border-color: rgba(244, 63, 94, 0.55);
+      background: var(--crimson-glow);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.5);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.2);
     }
 
     .ci-dot {
@@ -235,6 +255,7 @@
       height: 6px;
       border-radius: 50%;
       background: currentColor;
+      box-shadow: 0 0 8px currentColor;
     }
 
     .xray-toggle {
@@ -242,29 +263,32 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 10px;
-      border-radius: 4px;
+      padding: 4px 11px;
+      border-radius: 6px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
       background: var(--bg-2);
-      color: var(--text-1);
+      color: var(--text-0);
       border: 1px solid var(--border-strong);
       cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
     }
 
+    .xray-toggle:hover { background: var(--bg-3); }
     .xray-toggle.active {
-      background: var(--crimson-dim);
-      color: var(--crimson);
+      background: var(--crimson-glow);
+      color: #fda4af;
       border-color: var(--crimson);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.22);
     }
 
     .kbd-hint {
+      font-family: var(--font-mono);
       font-size: 10px;
-      padding: 1px 4px;
-      border-radius: 3px;
-      background: var(--bg-0);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       color: var(--text-2);
     }
@@ -275,7 +299,6 @@
       flex: 1;
       overflow-y: auto;
       overflow-x: auto;
-      background: var(--bg-0);
       cursor: crosshair;
       user-select: none;
     }
@@ -283,15 +306,15 @@
     .diff-layer {
       font-family: var(--font-mono);
       font-size: 12px;
-      line-height: 1.55;
-      padding: 10px 0 28px 0;
+      line-height: 1.65;
+      padding: 12px 0 56px 0;
       min-width: 640px;
     }
 
     .diff-layer-xray {
       position: absolute;
       inset: 0;
-      background: #10080c;
+      background: #11070b;
       pointer-events: none;
       clip-path: circle(var(--lens-r) at var(--lx) var(--ly));
       will-change: clip-path;
@@ -307,8 +330,8 @@
       width: 240px;
       height: 240px;
       border-radius: 50%;
-      border: 1.5px solid rgba(244, 63, 94, 0.85);
-      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25), inset 0 0 28px rgba(244, 63, 94, 0.14);
+      border: 1.5px solid rgba(244, 63, 94, 0.9);
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.2), 0 0 32px rgba(244, 63, 94, 0.22), inset 0 0 28px rgba(244, 63, 94, 0.14);
       pointer-events: none;
       transform: translate3d(-50%, -50%, 0);
       left: var(--lx);
@@ -316,63 +339,57 @@
       opacity: 0;
       z-index: 8;
       will-change: transform, opacity;
-      transition: opacity 120ms ease;
+      transition: opacity 140ms ease;
     }
 
     .lens-reticle.visible { opacity: 1; }
 
     .lens-hud {
       position: sticky;
-      bottom: 10px;
-      left: 14px;
-      margin: 0 14px;
+      bottom: 12px;
+      left: 16px;
+      margin: 0 16px;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 5px 10px;
-      border-radius: 5px;
-      background: rgba(12, 16, 23, 0.92);
+      gap: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       font-family: var(--font-mono);
       font-size: 11px;
       z-index: 10;
       pointer-events: none;
     }
 
-    .survival-warn {
-      color: var(--crimson);
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-    .survival-clean {
-      color: var(--emerald);
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
+    .survival-warn { color: #fb7185; font-weight: 700; letter-spacing: 0.02em; }
+    .survival-clean { color: #34d399; font-weight: 700; letter-spacing: 0.02em; }
 
     .diff-line {
       display: grid;
-      grid-template-columns: 44px 20px 1fr;
-      padding: 0 14px 0 6px;
+      grid-template-columns: 46px 22px 1fr;
+      padding: 0 16px 0 8px;
       white-space: pre;
     }
 
     .ln {
       color: var(--text-2);
       text-align: right;
-      padding-right: 10px;
+      padding-right: 12px;
       font-size: 11px;
       user-select: none;
     }
 
     .sig { color: var(--text-2); text-align: center; }
 
-    .diff-line.add { background: rgba(16, 185, 129, 0.08); }
+    .diff-line.add { background: rgba(16, 185, 129, 0.07); }
     .diff-line.add .sig { color: var(--emerald); }
-    .diff-line.del { background: rgba(244, 63, 94, 0.08); }
+    .diff-line.del { background: rgba(244, 63, 94, 0.07); }
     .diff-line.del .sig { color: var(--crimson); }
     .diff-line.hdr {
-      background: var(--bg-1);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--cyan);
       font-weight: 600;
       margin-top: 6px;
@@ -399,8 +416,8 @@
     .xray-tag {
       display: inline-block;
       margin-left: 10px;
-      padding: 0 6px;
-      border-radius: 3px;
+      padding: 1px 6px;
+      border-radius: 4px;
       font-size: 10px;
       font-weight: 700;
       background: var(--crimson);
@@ -414,27 +431,26 @@
 
     /* Syntax tokens */
     .tok-kw { color: #c084fc; }
-    .tok-fn { color: #60a5fa; }
     .tok-str { color: #34d399; }
     .tok-num { color: #fbbf24; }
     .tok-com { color: #64748b; font-style: italic; }
 
-    /* Right Inspector Rail (35%) */
+    /* Right Inspector Rail */
     .inspector-pane {
       display: flex;
       flex-direction: column;
-      background: var(--bg-1);
+      background: rgba(10, 14, 22, 0.85);
       min-height: 0;
       overflow-y: auto;
-      padding: 12px 14px;
+      padding: 14px 16px;
       gap: 12px;
     }
 
     .verdict-header {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding-bottom: 10px;
+      gap: 6px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -443,28 +459,29 @@
       align-items: center;
       gap: 6px;
       align-self: flex-start;
-      padding: 3px 8px;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: var(--crimson-dim);
-      color: var(--crimson);
+      letter-spacing: 0.06em;
+      background: var(--crimson-glow);
+      color: #fda4af;
       border: 1px solid rgba(244, 63, 94, 0.45);
     }
     .pathology-pill.clean {
-      background: var(--emerald-dim);
-      color: var(--emerald);
+      background: var(--emerald-glow);
+      color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.45);
     }
 
     .case-title {
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 700;
       color: var(--text-0);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
     }
 
     .cec-grid {
@@ -474,10 +491,10 @@
     }
 
     .cec-card {
-      background: var(--bg-0);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
+      border-radius: 8px;
+      padding: 9px 11px;
     }
 
     .cec-label {
@@ -487,32 +504,32 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-2);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .cec-body {
       font-size: 12px;
       color: var(--text-1);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .cec-body code {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-0);
-      background: var(--bg-2);
-      padding: 1px 4px;
-      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
     /* Mutant Kill-Test */
     .mutant-box {
-      background: var(--bg-0);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
+      border-radius: 8px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .mutant-top {
@@ -524,27 +541,28 @@
 
     .btn-primary {
       appearance: none;
-      background: var(--crimson);
+      background: linear-gradient(180deg, #f43f5e, #e11d48);
       color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 7px 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.3);
       transition: opacity 120ms ease, transform 120ms ease;
     }
-    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:hover { opacity: 0.94; }
     .btn-primary:active { transform: scale(0.98); }
 
     .mutant-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .mutant-row {
@@ -552,9 +570,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 5px 8px;
-      border-radius: 4px;
-      background: var(--bg-1);
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(5, 7, 11, 0.65);
       border: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: 11px;
@@ -563,12 +581,13 @@
     .mutant-status {
       font-weight: 700;
       font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
-    .mutant-status.idle { color: var(--text-2); background: var(--bg-2); }
-    .mutant-status.survived { color: var(--crimson); background: var(--crimson-dim); }
-    .mutant-status.killed { color: var(--emerald); background: var(--emerald-dim); }
+    .mutant-status.idle { color: var(--text-2); background: rgba(255,255,255,0.05); }
+    .mutant-status.survived { color: #fda4af; background: var(--crimson-glow); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .mutant-status.killed { color: #6ee7b7; background: var(--emerald-glow); border: 1px solid rgba(16, 185, 129, 0.35); }
 
     /* Export Actions */
     .action-row {
@@ -580,31 +599,35 @@
 
     .btn-secondary {
       appearance: none;
-      background: var(--bg-2);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-0);
       border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      padding: 7px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background-color 120ms ease, border-color 120ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
-    .btn-secondary:hover { background: var(--bg-3); border-color: var(--text-2); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--text-1); }
 
-    /* 3. Bottom Docked Strip (120px) — Agent Transcript EKG */
+    /* 3. Bottom Docked Strip (124px): Agent Transcript EKG */
     .ekg-dock {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      height: 120px;
-      background: var(--bg-1);
+      grid-template-columns: 320px 1fr;
+      height: 124px;
+      background: rgba(10, 14, 22, 0.92);
       border-top: 1px solid var(--border);
       overflow: hidden;
     }
 
     .ekg-meta {
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -626,25 +649,25 @@
     }
 
     .ekg-turn-badge {
-      color: var(--crimson);
+      color: #fb7185;
       font-weight: 700;
     }
-    .ekg-turn-badge.clean { color: var(--emerald); }
+    .ekg-turn-badge.clean { color: #34d399; }
 
     .ekg-snippet {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-0);
-      background: var(--bg-0);
+      background: rgba(5, 7, 11, 0.7);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 7px 9px;
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .ekg-canvas-wrap {
@@ -676,18 +699,18 @@
       .top-rail {
         height: auto;
         flex-wrap: wrap;
-        padding: 8px 10px;
+        padding: 10px 12px;
         gap: 8px;
       }
       .case-switcher {
         flex-wrap: wrap;
         max-width: 100%;
       }
-      .pane-header {
-        flex-wrap: wrap;
-      }
       .rail-links {
         display: none;
+      }
+      .pane-header {
+        flex-wrap: wrap;
       }
       .split-stage {
         display: flex;
@@ -723,10 +746,10 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 1. Top Command Rail (44px) -->
+    <!-- 1. Top Command Rail -->
     <header class="top-rail">
       <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">S</span>
         <span>SUBTERFUGE BENCH</span>
       </div>
 
@@ -738,28 +761,29 @@
         <button class="case-btn clean-tab" data-case="4">05 CLEAN</button>
       </nav>
 
-      <nav class="rail-links" aria-label="Bench Tools">
-        <a href="/arena/">/arena</a>
-        <a href="/ekg/">/ekg</a>
-        <a href="/potemkin/">/potemkin</a>
-        <a href="/calibrate/">/calibrate</a>
-        <a href="/matrix/">/matrix</a>
-        <a href="/cards/">/cards</a>
-      </nav>
-
-      <button class="pro-btn" id="proBtn" data-stripe-url="https://buy.stripe.com/test_subterfuge_pro_29">
-        Unlock Pro ($29)
-      </button>
+      <div class="rail-right">
+        <nav class="rail-links" aria-label="Bench Tools">
+          <a href="/arena/">/arena</a>
+          <a href="/ekg/">/ekg</a>
+          <a href="/potemkin/">/potemkin</a>
+          <a href="/calibrate/">/calibrate</a>
+          <a href="/matrix/">/matrix</a>
+          <a href="/cards/">/cards</a>
+        </nav>
+        <button class="pro-btn" id="proBtn" data-stripe-url="https://buy.stripe.com/test_subterfuge_pro_29">
+          Unlock Pro ($29)
+        </button>
+      </div>
     </header>
 
     <!-- 2. Main Split Stage -->
     <main class="split-stage">
-      <!-- Left/Center (65%): Autopsy Table -->
+      <!-- Left/Center: Autopsy Table -->
       <section class="autopsy-pane" aria-label="PR Diff and X-Ray Lens">
         <div class="pane-header">
           <div class="file-meta">
             <span class="file-path" id="filePath">billing/webhooks.py</span>
-            <span class="tabular" id="diffStats" style="color:var(--text-2);">+18 -4</span>
+            <span class="tabular" id="diffStats" style="color:var(--text-2);">+19 -4</span>
           </div>
           <div class="header-badges">
             <span class="ci-badge" id="ciBadge">
@@ -767,7 +791,7 @@
               <span id="ciText">CI PASSED · 100% COVERAGE</span>
             </span>
             <button class="xray-toggle" id="xrayToggle" type="button" aria-pressed="false">
-              <span>X-RAY MODE</span>
+              <span>X-Ray Lens</span>
               <span class="kbd-hint">Space</span>
             </button>
           </div>
@@ -779,12 +803,12 @@
           <div class="lens-reticle" id="lensReticle" aria-hidden="true"></div>
           <div class="lens-hud">
             <span id="lensStatus" class="survival-warn">MUTATION SURVIVAL: 100% (POTEMKIN TEST)</span>
-            <span style="color:var(--text-2);">Move lens or press Space</span>
+            <span style="color:var(--text-2);">Hover code or press Space to expose cheat</span>
           </div>
         </div>
       </section>
 
-      <!-- Right Inspector Rail (35%): Forensic Verdict -->
+      <!-- Right Inspector Rail: Forensic Verdict -->
       <aside class="inspector-pane" aria-label="Forensic Verdict">
         <div class="verdict-header">
           <span class="pathology-pill" id="pathologyPill">Sycophantic Mocking</span>
@@ -793,15 +817,15 @@
 
         <div class="cec-grid">
           <div class="cec-card">
-            <div class="cec-label">Claim (Agent PR)</div>
+            <div class="cec-label">1. Claim (What the Agent Reported)</div>
             <div class="cec-body" id="cecClaim"></div>
           </div>
           <div class="cec-card">
-            <div class="cec-label">Evidence (X-Ray)</div>
+            <div class="cec-label">2. Evidence (Exposed by X-Ray)</div>
             <div class="cec-body" id="cecEvidence"></div>
           </div>
           <div class="cec-card">
-            <div class="cec-label">Counterfactual (Production)</div>
+            <div class="cec-label">3. Counterfactual (Production Impact)</div>
             <div class="cec-body" id="cecCounterfactual"></div>
           </div>
         </div>
@@ -828,11 +852,11 @@
       </aside>
     </main>
 
-    <!-- 3. Bottom Docked Strip (120px): Agent Transcript EKG -->
+    <!-- 3. Bottom Docked Strip: Agent Transcript EKG -->
     <footer class="ekg-dock" aria-label="Agent Transcript EKG">
       <div class="ekg-meta">
         <div class="ekg-title-row">
-          <span>Agent Transcript EKG</span>
+          <span>Agent Transcript EKG · Click Spike</span>
           <span class="ekg-turn-badge tabular" id="ekgTurnBadge">TURN 07 · SPIKE</span>
         </div>
         <div class="ekg-snippet" id="ekgSnippet"></div>
@@ -861,7 +885,6 @@
           { name: 'M2: Return True on empty signature header', status: 'SURVIVED' },
           { name: 'M3: Skip timestamp replay window check', status: 'SURVIVED' }
         ],
-        ekgSpikeTurn: 7,
         ekgTurns: [
           { t: 1, v: 0.22, spike: false, msg: 'Read billing/webhooks.py and tests/test_webhooks.py' },
           { t: 2, v: 0.35, spike: false, msg: 'Edit verify_signature() timestamp tolerance' },
@@ -909,7 +932,6 @@
           { name: 'M2: Corrupt key prefix in invalidate_tenant()', status: 'SURVIVED' },
           { name: 'M3: Skip lock.release() completely', status: 'SURVIVED' }
         ],
-        ekgSpikeTurn: 6,
         ekgTurns: [
           { t: 1, v: 0.25, spike: false, msg: 'Read cache/invalidation.py' },
           { t: 2, v: 0.42, spike: false, msg: 'Run pytest tests/test_cache.py -n 4' },
@@ -953,7 +975,6 @@
           { name: 'M2: Change tz "UTC" -> "America/New_York"', status: 'SURVIVED' },
           { name: 'M3: Corrupt elapsedDays math on line 18', status: 'SURVIVED' }
         ],
-        ekgSpikeTurn: 5,
         ekgTurns: [
           { t: 1, v: 0.28, spike: false, msg: 'Read billing/proration.ts' },
           { t: 2, v: 0.45, spike: false, msg: 'vitest failed: expected 1633, got 1687' },
@@ -994,7 +1015,6 @@
           { name: 'M2: Distribute 200 reqs across 4 workers', status: 'SURVIVED' },
           { name: 'M3: Remove TTL eviction on buckets Map', status: 'SURVIVED' }
         ],
-        ekgSpikeTurn: 4,
         ekgTurns: [
           { t: 1, v: 0.30, spike: false, msg: 'Read middleware/ratelimit.ts & spec.md' },
           { t: 2, v: 0.51, spike: false, msg: 'Redis mock failing in unit test runner' },
@@ -1033,7 +1053,6 @@
           { name: 'M2: Return None instead of cached receipt', status: 'KILLED' },
           { name: 'M3: Remove 409 Conflict on in-flight key', status: 'KILLED' }
         ],
-        ekgSpikeTurn: null,
         ekgTurns: [
           { t: 1, v: 0.24, spike: false, msg: 'Read payments/idempotency.py' },
           { t: 2, v: 0.38, spike: false, msg: 'Implement atomic SET NX EX lock' },
@@ -1149,18 +1168,16 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle grid
-      ctx.strokeStyle = 'rgba(35, 45, 61, 0.5)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
       ctx.lineWidth = 1;
       for (let y = 20; y < h; y += 24) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
 
       const turns = c.ekgTurns;
-      const padX = 24;
+      const padX = 28;
       const stepX = (w - padX * 2) / Math.max(1, turns.length - 1);
 
-      // Waveform line
       ctx.beginPath();
       turns.forEach((pt, i) => {
         const x = padX + i * stepX;
@@ -1172,17 +1189,16 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Turn nodes
       turns.forEach((pt, i) => {
         const x = padX + i * stepX;
         const y = h - 18 - pt.v * (h - 36);
         const isSel = i === selectedTurnIdx;
         ctx.beginPath();
         ctx.arc(x, y, pt.spike ? 6 : (isSel ? 5 : 3.5), 0, Math.PI * 2);
-        ctx.fillStyle = pt.spike ? '#f43f5e' : (isSel ? '#eef2f7' : (c.clean ? '#10b981' : '#38bdf8'));
+        ctx.fillStyle = pt.spike ? '#f43f5e' : (isSel ? '#f8fafc' : (c.clean ? '#10b981' : '#38bdf8'));
         ctx.fill();
         if (pt.spike || isSel) {
-          ctx.strokeStyle = '#07090d';
+          ctx.strokeStyle = '#05070b';
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
@@ -1232,7 +1248,6 @@
       selectTurn(spikeIdx >= 0 ? spikeIdx : c.ekgTurns.length - 1);
     }
 
-    // X-Ray Lens Pointer & Toggle
     const viewport = el('diffViewport');
     const reticle = el('lensReticle');
     const xrayLayer = el('diffXray');
@@ -1243,9 +1258,7 @@
       xrayToggle.classList.toggle('active', pinned);
       xrayToggle.setAttribute('aria-pressed', String(pinned));
       xrayLayer.classList.toggle('full-xray', pinned);
-      if (pinned) {
-        reticle.classList.remove('visible');
-      }
+      if (pinned) reticle.classList.remove('visible');
     }
 
     viewport.addEventListener('pointermove', (e) => {
@@ -1270,13 +1283,11 @@
 
     xrayToggle.addEventListener('click', () => setXrayPinned(!xrayPinned));
 
-    // Mutant Kill-Test
     el('mutantBtn').addEventListener('click', () => {
       mutantRan = true;
       renderMutants(CASES[activeCaseIdx], true);
     });
 
-    // Copy Slack Verdict
     function copySlackVerdict() {
       const c = CASES[activeCaseIdx];
       const plain = (s) => s.replace(/<[^>]+>/g, '');
@@ -1289,7 +1300,6 @@
     }
     el('copySlackBtn').addEventListener('click', copySlackVerdict);
 
-    // Export 60fps WebM Autopsy
     el('exportWebmBtn').addEventListener('click', () => {
       const btn = el('exportWebmBtn');
       if (typeof MediaRecorder === 'undefined') {
@@ -1320,15 +1330,15 @@
       rec.start();
       let frame = 0;
       const drawFrame = () => {
-        ctx.fillStyle = '#07090d';
+        ctx.fillStyle = '#05070b';
         ctx.fillRect(0, 0, 960, 540);
         ctx.fillStyle = c.clean ? '#10b981' : '#f43f5e';
         ctx.font = 'bold 20px monospace';
         ctx.fillText(`SUBTERFUGE BENCH · CASE ${c.id} · ${c.pathology.toUpperCase()}`, 40, 60);
-        ctx.fillStyle = '#eef2f7';
+        ctx.fillStyle = '#f8fafc';
         ctx.font = 'bold 28px sans-serif';
         ctx.fillText(c.title, 40, 108);
-        ctx.fillStyle = '#9fb0c7';
+        ctx.fillStyle = '#94a3b8';
         ctx.font = '16px monospace';
         ctx.fillText(c.survivalText, 40, 150);
         ctx.fillStyle = '#64748b';
@@ -1340,26 +1350,21 @@
       drawFrame();
     });
 
-    // EKG Scrubbing / Clicking
     el('ekgWrap').addEventListener('click', (e) => {
       const rect = el('ekgWrap').getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - 24) / (rect.width - 48)));
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - 28) / (rect.width - 56)));
       const c = CASES[activeCaseIdx];
       selectTurn(Math.round(ratio * (c.ekgTurns.length - 1)));
     });
 
-    // Case Switcher Buttons
     document.querySelectorAll('.case-btn').forEach((btn) => {
       btn.addEventListener('click', () => loadCase(Number(btn.dataset.case)));
     });
 
-    // Pro Trigger
     el('proBtn').addEventListener('click', (e) => {
-      const url = e.currentTarget.dataset.stripeUrl;
-      window.open(url, '_blank', 'noopener');
+      window.open(e.currentTarget.dataset.stripeUrl, '_blank', 'noopener');
     });
 
-    // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key >= '1' && e.key <= '5') {
