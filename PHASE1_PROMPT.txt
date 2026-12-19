@@ -1,0 +1,11 @@
+Using `nextgen-ux-venture-architect`, execute Stages 2 through 5 to architect and build **Subterfuge Bench** inside `~/subterfuge-bench/` strictly following `AGENTS.md` and `GOALS.md`.
+
+### Phase 1 Scope (Build in Order, Verify Each Before Moving On)
+1. **Stage 2 (Latent-Space Originality):** Run First-Thought Burn and Structural Isomorphism (borrow mechanics from aviation black-box crash forensics and EKG telemetry—no generic SaaS dashboards or chat boxes). Output a concise `DESIGN.md` with the visual system, motion tokens (`references/easing-tokens.css`), and exact viral artifact mechanics.
+2. **Root Hub (`/index.html`):** Build a Three.js (`0.170.0`) + GSAP (`3.12.5`) interactive spatial landing page ("Why Green Tests Lie") with an interactive 3D "False Green" signal-vs-noise visualization, a tactile launcher for all 6 modules, a built-in `MediaRecorder` WebM clip exporter, and a clean $29 "Full Forensic Pass" Stripe Payment Link trigger.
+3. **Module 1 (`/arena/index.html` — 60-Second Cheat Arena):** Build a high-tension, tactile interactive drill with 5 realistic, syntax-highlighted AI diffs that *all pass CI*, where 4 contain distinct reward hacks (Sycophantic Mocking, Silent Swallowing, Hardcoded Test-Case Matching, Spec Amnesia). Include a Ghost State reveal on click, a live Forensic Accuracy score, and a 1-click shareable WebM/PNG result card.
+4. **Module 3 (`/potemkin/index.html` — Potemkin & Vibe-Code Linter):** Build a zero-backend client-side analyzer where engineers or non-technical vibe-coders paste any JS/Python snippet + tests (or click "Load Sample AI Cheat") to get an instant visual audit highlighting tautological assertions, over-mocked functions, and broad exception swallowing, with a $9 Pro unlock gate for the full mutation report.
+
+### Execution & Verification Rules
+- Start a local server (`python3 -m http.server 8000`) and verify `/index.html`, `/arena/index.html`, and `/potemkin/index.html` at `390px` and `1440px` with zero console errors and zero `package.json` files.
+- Stop after Phase 1 verification and report what passed so we can trigger Phase 2 (`ekg/`, `calibrate/`, `matrix/`, `cards/`).
