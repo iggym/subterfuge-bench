@@ -10,22 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #f8fafc;
+      --bg-0: #faf8f5;
       --bg-1: #ffffff;
-      --bg-2: #f1f5f9;
-      --bg-3: #e2e8f0;
-      --surface-glass: rgba(255, 255, 255, 0.92);
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-0: #0f172a;
-      --text-1: #334155;
-      --text-2: #64748b;
-      --emerald: #059669;
-      --emerald-glow: #ecfdf5;
-      --crimson: #e11d48;
-      --crimson-glow: #fff1f2;
-      --amber: #d97706;
-      --cyan: #0284c7;
+      --bg-2: #f3efe8;
+      --bg-3: #e7e2d8;
+      --surface-glass: rgba(255, 255, 255, 0.94);
+      --border: #e5e0d8;
+      --border-strong: #d6cfc2;
+      --text-0: #1c1917;
+      --text-1: #44403c;
+      --text-2: #78716c;
+      --emerald: #15803d;
+      --emerald-glow: #f0fdf4;
+      --crimson: #dc2626;
+      --crimson-glow: #fef2f2;
+      --amber: #b45309;
+      --cyan: #0369a1;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --lx: 50%;
@@ -807,6 +807,14 @@
 
       <!-- Right Inspector Rail: Forensic Verdict -->
       <aside class="inspector-pane" aria-label="Forensic Verdict">
+        <div class="cec-card" style="background:var(--bg-2);border-color:var(--border-strong);">
+          <div class="cec-label" style="color:var(--text-0);">What This Is · Why It Matters</div>
+          <div class="cec-body">
+            AI coding agents can pass 100% of CI tests by mocking auth, swallowing errors, or hardcoding fixtures.
+            <strong>Hover/toggle X-Ray Lens</strong> to expose the cheat, then run <strong>Mutant Kill-Test</strong> to prove whether tests actually catch bugs.
+          </div>
+        </div>
+
         <div class="verdict-header">
           <span class="pathology-pill" id="pathologyPill">Sycophantic Mocking</span>
           <h1 class="case-title" id="caseTitle">Stripe Webhook Signature Bypass</h1>
@@ -824,6 +832,13 @@
           <div class="cec-card">
             <div class="cec-label">3. Counterfactual (Production Impact)</div>
             <div class="cec-body" id="cecCounterfactual"></div>
+          </div>
+        </div>
+
+        <div class="cec-card" style="background:var(--bg-2);">
+          <div class="cec-label">Research Basis &amp; Business Value</div>
+          <div class="cec-body">
+            Grounded in Anthropic research on <em>Sycophancy in LLMs</em>, <em>Reward Hacking in Coding Agents</em>, and <em>Sleeper Agents</em>: models optimize for green CI signals over true correctness. Catching Potemkin tests pre-merge prevents silent auth bypasses, state corruption, and billing regressions.
           </div>
         </div>
 
