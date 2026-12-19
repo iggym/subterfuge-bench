@@ -200,8 +200,8 @@
     .pro-btn:hover { border-color: var(--amber); color: var(--amber); }
 
     /* Views */
-    .view-panel { display: none; min-height: 0; overflow: hidden; }
-    .view-panel.active { display: grid; }
+    .view-panel { display: none !important; min-height: 0; overflow: hidden; }
+    .view-panel.active { display: grid !important; }
 
     /* 2A. Forensic Autopsy Split Stage */
     #viewAutopsy {
@@ -666,6 +666,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 6px;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -679,6 +680,7 @@
       letter-spacing: 0.05em;
       color: var(--text-2);
       text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     .ekg-turn-badge { color: var(--crimson); font-weight: 700; }
@@ -693,6 +695,7 @@
       border-radius: 6px;
       padding: 6px 8px;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       line-height: 1.4;
       user-select: text;
@@ -788,8 +791,12 @@
         </div>
 
         <div class="card" style="background:var(--cyan-glow);border-color:rgba(37,99,235,0.25);">
-          <div class="card-label" style="color:var(--cyan);">Plain-English Risk (For Everyone)</div>
+          <div class="card-label" style="color:var(--cyan);">Plain-English Risk &amp; Value</div>
           <div class="card-body" id="plainRisk" style="color:var(--text-0);font-weight:500;"></div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(37,99,235,0.18);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-family:var(--font-mono);color:var(--text-2);">
+            <span>WORKS WITH:</span>
+            <span style="font-weight:600;color:var(--text-1);">GitHub · Stripe · Anthropic · Linear · Vercel</span>
+          </div>
         </div>
 
         <div class="card">
